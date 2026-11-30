@@ -1,0 +1,199 @@
+@model infrastructure.ViewModel.RegisterVM
+
+@{
+    ViewData["Title"] = "Create user account";
+}
+
+@section Styles {
+    <style>
+        .account-register-page { width: 100%; max-width: 1040px; margin: 0 auto; }
+        .account-register-heading { display: flex; align-items: center; gap: 15px; margin: 4px 0 22px; }
+        .account-register-heading-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 12px; background: #eff6ff; color: var(--admin-primary); font-size: 1.15rem; }
+        .account-register-heading h1 { margin: 0; color: var(--admin-text); font-size: 1.5rem; font-weight: 800; }
+        .account-register-heading p { margin: 5px 0 0; color: var(--admin-muted); }
+        .account-register-heading .heading-ar { display: inline-block; margin-inline-start: 8px; color: var(--admin-muted); font-size: 1.05rem; font-weight: 600; }
+        .account-register-card { overflow: hidden; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 10px; box-shadow: var(--admin-shadow); }
+        .account-register-body { padding: 24px; }
+        .account-register-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; }
+        .account-register-field { min-width: 0; }
+        .account-register-label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 7px; color: var(--admin-text); font-size: .83rem; font-weight: 700; }
+        .account-register-label .label-ar { color: var(--admin-muted); font-size: .78rem; font-weight: 500; }
+        .account-register-label .required-mark { color: var(--admin-danger); }
+        .account-register-control-wrap { position: relative; }
+        .account-register-control-wrap > i { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--admin-muted); pointer-events: none; }
+        .account-register-control { width: 100%; min-height: 42px; padding: 9px 12px 9px 40px; }
+        .account-register-control[type=password] { letter-spacing: .04em; }
+        .account-register-control-wrap .account-register-control { padding-left: 40px; }
+        .account-register-control:focus { border-color: var(--admin-primary) !important; }
+        .account-register-field select[multiple] { min-height: 120px; padding: 8px 10px; }
+        .account-register-field select[multiple] option { padding: 7px 9px; border-radius: 4px; }
+        .account-register-hint { margin: 6px 0 0; color: var(--admin-muted); font-size: .76rem; line-height: 1.5; }
+        .account-register-error { display: block; margin-top: 5px; font-size: .78rem; }
+        .account-register-validation:empty { display: none; }
+        .account-image-upload { display: flex; align-items: center; gap: 14px; min-height: 120px; padding: 14px; border: 1px dashed var(--admin-border-strong); border-radius: 8px; background: var(--admin-surface-muted); }
+        .account-image-preview { display: grid; width: 82px; height: 92px; flex: 0 0 82px; place-items: center; overflow: hidden; border: 1px solid var(--admin-border); border-radius: 7px; background: #fff; color: #94a3b8; font-size: 1.4rem; }
+        .account-image-preview img { display: none; width: 100%; height: 100%; object-fit: cover; }
+        .account-image-upload-main { min-width: 0; flex: 1; }
+        .account-image-upload-main strong { display: block; margin-bottom: 7px; color: var(--admin-text); font-size: .82rem; }
+        .account-image-upload-main input[type=file] { width: 100%; min-height: 38px; padding: 4px; font-size: .76rem; }
+        .account-image-upload-main input[type=file]::file-selector-button { min-height: 28px; margin: 0 8px 0 0; padding: 4px 9px; border: 1px solid var(--admin-border-strong); border-radius: 5px; background: #fff; color: var(--admin-text); cursor: pointer; }
+        .account-register-actions { display: flex; align-items: center; justify-content: flex-start; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--admin-border); background: var(--admin-surface-muted); }
+        .account-register-actions .btn { min-height: 40px; padding: 9px 15px; font-weight: 700; }
+        .account-register-actions .btn-secondary { background: #fff !important; }
+        .account-register-spinner { display: none; width: 15px; height: 15px; margin-inline-start: 8px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: account-register-spin .7s linear infinite; }
+        @@keyframes account-register-spin { to { transform: rotate(360deg); } }
+        @@media (max-width: 767.98px) {
+            .account-register-heading { align-items: flex-start; }
+            .account-register-heading .heading-ar { display: block; margin: 3px 0 0; }
+            .account-register-body { padding: 19px 16px; }
+            .account-register-grid { grid-template-columns: 1fr; gap: 16px; }
+            .account-register-actions { align-items: stretch; flex-direction: column-reverse; padding: 14px 16px; }
+            .account-register-actions .btn { width: 100%; }
+            .account-register-label { align-items: flex-start; flex-direction: column; gap: 2px; }
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <main class="account-register-page">
+        <header class="account-register-heading">
+            <div class="account-register-heading-icon" aria-hidden="true"><i class="fas fa-user-plus"></i></div>
+            <div>
+                <h1>Create user account <span class="heading-ar" lang="ar" dir="rtl">إنشاء حساب مستخدم جديد</span></h1>
+                <p>Add an account and assign its access roles.</p>
+            </div>
+        </header>
+
+        <div class="account-register-card">
+            <form asp-action="Register" method="post" enctype="multipart/form-data" id="registerForm">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="alert alert-danger account-register-validation" role="alert"></div>
+
+                <div class="account-register-body">
+                    <div class="account-register-grid">
+                        <div class="account-register-field">
+                            <label asp-for="FullName" class="account-register-label">
+                                <span>Full name <span class="required-mark">*</span></span><span class="label-ar" lang="ar" dir="rtl">الاسم الكامل</span>
+                            </label>
+                            <div class="account-register-control-wrap">
+                                <i class="fas fa-user" aria-hidden="true"></i>
+                                <input asp-for="FullName" class="form-control account-register-control" placeholder="Enter the user's full name" autocomplete="name" />
+                            </div>
+                            <span asp-validation-for="FullName" class="text-danger account-register-error"></span>
+                        </div>
+
+                        <div class="account-register-field">
+                            <label asp-for="Email" class="account-register-label">
+                                <span>Email <span class="required-mark">*</span></span><span class="label-ar" lang="ar" dir="rtl">البريد الإلكتروني</span>
+                            </label>
+                            <div class="account-register-control-wrap">
+                                <i class="fas fa-envelope" aria-hidden="true"></i>
+                                <input asp-for="Email" class="form-control account-register-control" placeholder="name@example.com" autocomplete="email" dir="ltr" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger account-register-error"></span>
+                        </div>
+
+                        <div class="account-register-field">
+                            <label asp-for="Password" class="account-register-label">
+                                <span>Password <span class="required-mark">*</span></span><span class="label-ar" lang="ar" dir="rtl">كلمة المرور</span>
+                            </label>
+                            <div class="account-register-control-wrap">
+                                <i class="fas fa-lock" aria-hidden="true"></i>
+                                <input asp-for="Password" class="form-control account-register-control" placeholder="Enter a password" autocomplete="new-password" />
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger account-register-error"></span>
+                        </div>
+
+                        <div class="account-register-field">
+                            <label asp-for="ConfirmPassword" class="account-register-label">
+                                <span>Confirm password <span class="required-mark">*</span></span><span class="label-ar" lang="ar" dir="rtl">تأكيد كلمة المرور</span>
+                            </label>
+                            <div class="account-register-control-wrap">
+                                <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                                <input asp-for="ConfirmPassword" class="form-control account-register-control" placeholder="Re-enter the password" autocomplete="new-password" />
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger account-register-error"></span>
+                        </div>
+
+                        <div class="account-register-field">
+                            <label asp-for="SelectedRoles" class="account-register-label">
+                                <span>Access roles <span class="required-mark">*</span></span><span class="label-ar" lang="ar" dir="rtl">الأدوار والصلاحيات</span>
+                            </label>
+                            <select asp-for="SelectedRoles" class="form-control" asp-items="@(new MultiSelectList(Model.AvailableRoles, Model.SelectedRoles))" multiple aria-describedby="rolesHint"></select>
+                            <p class="account-register-hint" id="rolesHint">Hold Ctrl (Windows) or Command (Mac) to select multiple roles.</p>
+                            <span asp-validation-for="SelectedRoles" class="text-danger account-register-error"></span>
+                        </div>
+
+                        <div class="account-register-field">
+                            <label asp-for="ImageFile" class="account-register-label">
+                                <span>Profile image</span><span class="label-ar" lang="ar" dir="rtl">الصورة الشخصية</span>
+                            </label>
+                            <div class="account-image-upload">
+                                <div class="account-image-preview" id="imagePreviewFrame">
+                                    <i class="fas fa-camera" id="imagePlaceholder" aria-hidden="true"></i>
+                                    <img id="imagePreview" alt="Selected profile image preview" />
+                                </div>
+                                <div class="account-image-upload-main">
+                                    <strong>Choose a profile picture</strong>
+                                    <input type="file" asp-for="ImageFile" class="form-control" accept="image/*" id="ImageFile" aria-describedby="imageHint" />
+                                    <p class="account-register-hint" id="imageHint">Select an image file. A preview will appear here.</p>
+                                </div>
+                            </div>
+                            <span asp-validation-for="ImageFile" class="text-danger account-register-error"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <footer class="account-register-actions">
+                    <a asp-action="Login" class="btn btn-secondary"><i class="fas fa-arrow-left mr-1"></i> Back to sign in <span lang="ar" dir="rtl">العودة لتسجيل الدخول</span></a>
+                    <button type="submit" class="btn btn-primary" id="registerSubmit">
+                        <i class="fas fa-user-plus mr-1"></i><span>Create account</span><span class="account-register-spinner" aria-hidden="true"></span>
+                    </button>
+                </footer>
+            </form>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        (() => {
+            const form = document.getElementById('registerForm');
+            const input = document.getElementById('ImageFile');
+            const preview = document.getElementById('imagePreview');
+            const placeholder = document.getElementById('imagePlaceholder');
+            const button = document.getElementById('registerSubmit');
+            const spinner = button.querySelector('.account-register-spinner');
+            let previewUrl;
+
+            input.addEventListener('change', () => {
+                if (previewUrl) URL.revokeObjectURL(previewUrl);
+                const file = input.files && input.files[0];
+                if (!file || !file.type.startsWith('image/')) {
+                    preview.removeAttribute('src');
+                    preview.style.display = 'none';
+                    placeholder.style.display = '';
+                    return;
+                }
+                previewUrl = URL.createObjectURL(file);
+                preview.src = previewUrl;
+                preview.style.display = 'block';
+                placeholder.style.display = 'none';
+            });
+
+            form.addEventListener('submit', event => {
+                const valid = window.jQuery && jQuery.validator
+                    ? jQuery(form).valid()
+                    : form.checkValidity();
+                if (!valid) {
+                    event.preventDefault();
+                    return;
+                }
+                button.disabled = true;
+                button.querySelector('span').textContent = 'Creating account...';
+                spinner.style.display = 'inline-block';
+            });
+        })();
+    </script>
+}

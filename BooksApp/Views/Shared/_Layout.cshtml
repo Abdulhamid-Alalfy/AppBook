@@ -1,0 +1,1269 @@
+@using System.Security.Claims
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookVerse - Premium Online Bookstore</title>
+    @RenderSection("Styles", required: false)
+    <link href="~/css/style.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <style>
+        /* ===== Cart Badge Navbar ===== */
+        .cart-action-btn {
+            position: relative;
+            display: inline-flex !important;
+            align-items: center;
+            gap: 0 !important;
+        }
+        .cart-btn-inner {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            position: relative;
+        }
+        .cart-badge {
+            position: absolute;
+            top: -10px;
+            right: -12px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            line-height: 1;
+            border: 2px solid #fff;
+            transition: transform 0.2s ease;
+        }
+        .cart-badge.hidden { display: none; }
+        .cart-badge.bump {
+            transform: scale(1.35);
+        }
+        .notification-wrapper {
+            position: relative;
+        }
+        .notification-btn {
+            border: 0;
+            cursor: pointer;
+            font: inherit;
+        }
+        .notification-icon-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .notification-badge {
+            position: absolute;
+            top: -12px;
+            right: -12px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
+            border-radius: 999px;
+            background: #ef4444;
+            color: #ffffff;
+            border: 2px solid #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+        .notification-badge.hidden { display: none; }
+        .notification-dropdown {
+            position: absolute;
+            top: calc(100% + 12px);
+            right: 0;
+            width: 360px;
+            max-width: calc(100vw - 32px);
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16);
+            z-index: 1100;
+            overflow: hidden;
+            display: none;
+        }
+        .notification-dropdown.show {
+            display: block;
+        }
+        .notification-dropdown-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 14px 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .notification-dropdown-header h4 {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: #1f2937;
+        }
+        .notification-mark-all {
+            border: 0;
+            background: transparent;
+            color: var(--primary-green);
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .notification-list {
+            max-height: 380px;
+            overflow-y: auto;
+        }
+        .notification-item {
+            width: 100%;
+            border: 0;
+            border-bottom: 1px solid #edf2f7;
+            background: #ffffff;
+            padding: 13px 16px;
+            display: grid;
+            grid-template-columns: 36px 1fr;
+            gap: 11px;
+            text-align: left;
+            cursor: pointer;
+        }
+        .notification-item:hover {
+            background: #f8fafc;
+        }
+        .notification-item.unread {
+            background: #f0fff0;
+        }
+        .notification-item.notification-rejected {
+            background: linear-gradient(90deg, #fff7f7 0%, #ffffff 62%);
+            border-left: 4px solid #ef4444;
+        }
+        .notification-item.notification-rejected.unread {
+            background: linear-gradient(90deg, #fff1f2 0%, #fffdfd 62%);
+        }
+        .notification-item.notification-rejected:hover {
+            background: #fff1f2;
+        }
+        .notification-item-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #fee2e2;
+            color: #dc2626;
+            flex-shrink: 0;
+        }
+        .notification-item.notification-rejected .notification-item-icon {
+            background: #fff1f2;
+            color: #e11d48;
+            border: 1px solid #fecdd3;
+        }
+        .notification-item.notification-delivered .notification-item-icon {
+            background: #dcfce7;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+        .notification-status-pill.notification-status-pill-green {
+            background: #dcfce7;
+            color: #15803d;
+            border-color: #bbf7d0;
+        }
+        .notification-item-body {
+            min-width: 0;
+            direction: rtl;
+            text-align: right;
+        }
+        .notification-item-title {
+            margin: 0 0 5px;
+            color: #111827;
+            font-size: 0.9rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .notification-status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: fit-content;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            font-size: 0.78rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+        .notification-order-number {
+            color: #111827;
+            direction: ltr;
+            unicode-bidi: isolate;
+            font-weight: 900;
+        }
+        .notification-item-message {
+            margin: 0;
+            color: #4b5563;
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+        .notification-item-time {
+            display: inline-block;
+            margin-top: 6px;
+            color: #6b7280;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .notification-empty,
+        .notification-loading {
+            padding: 28px 18px;
+            text-align: center;
+            color: #6b7280;
+            font-weight: 600;
+        }
+        .notification-error {
+            color: #dc2626;
+        }
+        @@media (max-width: 768px) {
+            .notification-dropdown {
+                right: 50%;
+                transform: translateX(50%);
+            }
+        }
+
+        /* ===== Modern Professional Header Redesign ===== */
+        .header {
+            background: #ffffff !important;
+            border-bottom: 1px solid #e2e8f0;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+            padding: 0.8rem 0 0 0 !important;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem 0.85rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #15803d !important;
+            text-decoration: none !important;
+            letter-spacing: -0.5px;
+            flex-shrink: 0;
+        }
+
+        .logo i {
+            font-size: 1.9rem;
+            color: #16a34a;
+        }
+
+        /* Header Search */
+        .header-search-form {
+            flex: 1;
+            max-width: 480px;
+            margin: 0 1rem;
+        }
+
+        .header-search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .header-search-input {
+            width: 100%;
+            padding: 0.55rem 5.5rem 0.55rem 2.6rem;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            outline: none;
+            transition: all 0.2s ease;
+            background: #f8fafc;
+        }
+
+        .header-search-input:focus {
+            background: #ffffff;
+            border-color: #16a34a;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+        }
+
+        .header-search-icon {
+            position: absolute;
+            left: 14px;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .header-search-btn {
+            position: absolute;
+            right: 4px;
+            background: #16a34a;
+            color: #ffffff;
+            border: none;
+            border-radius: 999px;
+            padding: 0.35rem 1.1rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .header-search-btn:hover {
+            background: #15803d;
+        }
+
+        /* Header Actions */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        /* Admin Portal Badge */
+        .admin-badge-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: #ffffff !important;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-decoration: none !important;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+            transition: all 0.2s ease;
+        }
+
+        .admin-badge-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+        }
+
+        /* Icon Buttons (Favorites, Alerts) */
+        .header-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            background: #f8fafc;
+            color: #334155 !important;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            text-decoration: none !important;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .header-icon-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a !important;
+            border-color: #cbd5e1;
+            transform: translateY(-1px);
+        }
+
+        .header-cart-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 15px;
+            background: #16a34a;
+            color: #ffffff !important;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 700;
+            text-decoration: none !important;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+        }
+
+        .header-cart-btn:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(22, 163, 74, 0.35);
+        }
+
+        .cart-icon-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* User Account Menu Dropdown */
+        .user-menu-wrapper {
+            position: relative;
+        }
+
+        .user-menu-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 12px 4px 4px;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #1e293b;
+            transition: all 0.2s ease;
+        }
+
+        .user-menu-btn:hover {
+            border-color: #cbd5e1;
+            background: #f8fafc;
+        }
+
+        .user-avatar-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .user-menu-arrow {
+            font-size: 0.72rem;
+            color: #64748b;
+            transition: transform 0.2s ease;
+        }
+
+        .user-menu-wrapper.open .user-menu-arrow {
+            transform: rotate(180deg);
+        }
+
+        .user-menu-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 230px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            box-shadow: 0 14px 35px rgba(15, 23, 42, 0.12);
+            padding: 6px;
+            display: none;
+            z-index: 1100;
+        }
+
+        .user-menu-wrapper.open .user-menu-dropdown {
+            display: block;
+            animation: fadeInDown 0.2s ease;
+        }
+
+        .user-menu-header {
+            padding: 10px 14px 6px;
+        }
+
+        .user-menu-name {
+            font-weight: 700;
+            color: #0f172a;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-menu-role {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        .user-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 12px;
+            color: #334155 !important;
+            text-decoration: none !important;
+            font-size: 0.86rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: background 0.15s ease;
+            border: none;
+            width: 100%;
+            background: transparent;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .user-menu-item:hover {
+            background: #f1f5f9;
+            color: #0f172a !important;
+        }
+
+        .user-logout-item:hover {
+            background: #fee2e2;
+            color: #dc2626 !important;
+        }
+
+        /* Sub-Navigation Bar */
+        .nav {
+            background: #14532d !important;
+            padding: 0 !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-item a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #f0fdf4 !important;
+            text-decoration: none !important;
+            font-size: 0.92rem;
+            font-weight: 600;
+            padding: 0.75rem 1.4rem !important;
+            border-radius: 0;
+            transition: all 0.2s ease;
+        }
+
+        .nav-item a:hover {
+            background: rgba(255, 255, 255, 0.12) !important;
+            color: #ffffff !important;
+        }
+
+        /* Guest buttons */
+        .guest-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .guest-login-btn {
+            padding: 7px 16px;
+            color: #334155 !important;
+            text-decoration: none !important;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: 999px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        .guest-login-btn:hover {
+            background: #f1f5f9;
+            color: #0f172a !important;
+        }
+
+        .guest-register-btn {
+            padding: 7px 18px;
+            background: #16a34a;
+            color: #ffffff !important;
+            text-decoration: none !important;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: 999px;
+            transition: background 0.2s;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.2);
+        }
+
+        .guest-register-btn:hover {
+            background: #15803d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Cart Overlay -->
+    <div class="cart-overlay" onclick="closeCart()"></div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> Shopping Cart</h3>
+            <button class="cart-close" onclick="closeCart()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="cart-body" id="cartBody">
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>Total: </span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+            <button class="checkout-btn">
+                <i class="fas fa-credit-card"></i>
+                Proceed to Checkout
+            </button>
+        </div>
+    </div>
+    <header class="header">
+        <div class="header-container">
+            <a asp-action="Index" asp-controller="Books" class="logo">
+                <i class="fas fa-book-open"></i>
+                <span>BookVerse</span>
+            </a>
+
+            <!-- Header Search -->
+            <form asp-action="Index" asp-controller="Books" method="get" class="header-search-form">
+                <div class="header-search-wrap">
+                    <i class="fas fa-search header-search-icon"></i>
+                    <input type="text" name="search" class="header-search-input" placeholder="Search books by title, author, or ISBN..." autocomplete="off" />
+                    <button type="submit" class="header-search-btn">Search</button>
+                </div>
+            </form>
+
+            <div class="header-actions">
+                @if (User.Identity!.IsAuthenticated)
+                {
+                    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+                    var userName = User.Identity.Name ?? "User";
+                    var userInitial = !string.IsNullOrEmpty(userName) ? userName.Substring(0, 1).ToUpper() : "U";
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="admin-badge-btn" title="Admin Panel">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Admin Panel</span>
+                        </a>
+                    }
+
+                    <!-- Wishlist / Favorites -->
+                    <a asp-action="MyFavorites" asp-controller="Favorites" class="header-icon-btn" title="My Favorites">
+                        <i class="fas fa-heart text-danger"></i>
+                        <span>Favorites</span>
+                    </a>
+
+                    <!-- Notifications Dropdown -->
+                    <div class="notification-wrapper" id="notificationRoot">
+                        <button type="button" class="header-icon-btn notification-btn" id="notificationToggle" aria-expanded="false" aria-haspopup="true" title="Notifications">
+                            <span class="notification-icon-wrap">
+                                <i class="fas fa-bell"></i>
+                                <span class="notification-badge hidden" id="notificationCount">0</span>
+                            </span>
+                            <span>Alerts</span>
+                        </button>
+                        <div class="notification-dropdown" id="notificationDropdown" aria-labelledby="notificationToggle">
+                            <div class="notification-dropdown-header">
+                                <h4>Notifications</h4>
+                                <button type="button" class="notification-mark-all" id="notificationMarkAll">Mark all as read</button>
+                            </div>
+                            <div class="notification-list" id="notificationList">
+                                <div class="notification-loading">Loading notifications...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cart Button -->
+                    <a asp-action="Index" asp-controller="Cart" class="header-cart-btn" id="cartNavBtn" title="Shopping Cart">
+                        <div class="cart-icon-wrapper">
+                            <i class="fas fa-shopping-bag"></i>
+                            <span class="cart-badge" id="cartCount">0</span>
+                        </div>
+                        <span>Cart</span>
+                    </a>
+
+                    <!-- User Account Menu Dropdown -->
+                    <div class="user-menu-wrapper" id="userMenuRoot">
+                        <button type="button" class="user-menu-btn" id="userMenuToggle" aria-expanded="false">
+                            <div class="user-avatar-badge">@userInitial</div>
+                            <div class="user-name-label text-truncate" style="max-width: 105px;">@userName</div>
+                            <i class="fas fa-chevron-down user-menu-arrow"></i>
+                        </button>
+                        <div class="user-menu-dropdown" id="userMenuDropdown">
+                            <div class="user-menu-header">
+                                <div class="user-menu-name">@userName</div>
+                                <div class="user-menu-role">@(User.IsInRole("Admin") ? "Administrator" : "Customer")</div>
+                            </div>
+                            <hr style="margin: 4px 0; border: none; border-top: 1px solid #e2e8f0;" />
+                            <a asp-action="Details" asp-controller="AccountUser" asp-route-id="@userId" class="user-menu-item">
+                                <i class="fas fa-user-circle text-muted"></i> My Profile
+                            </a>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <hr style="margin: 4px 0; border: none; border-top: 1px solid #e2e8f0;" />
+                                <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="user-menu-item text-primary fw-bold">
+                                    <i class="fas fa-tachometer-alt"></i> Admin Dashboard
+                                </a>
+                            }
+                            <hr style="margin: 4px 0; border: none; border-top: 1px solid #e2e8f0;" />
+                            <form asp-controller="AccountUser" asp-action="Logout" method="post" class="p-0 m-0">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="user-menu-item user-logout-item">
+                                    <i class="fas fa-sign-out-alt text-danger"></i> Log Out
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <form id="notificationAntiForgeryForm" style="display: none;">
+                        @Html.AntiForgeryToken()
+                    </form>
+                }
+                else
+                {
+                    <div class="guest-actions">
+                        <a asp-action="Login" asp-controller="AccountUser" class="guest-login-btn">
+                            <i class="fas fa-sign-in-alt me-1"></i> Sign In
+                        </a>
+                        <a asp-action="Register" asp-controller="AccountUser" class="guest-register-btn">
+                            <i class="fas fa-user-plus me-1"></i> Register
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Sub-Navigation (Categories & Catalog Only) -->
+        <nav class="nav">
+            <div class="nav-container">
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a asp-action="Index" asp-controller="Books">
+                            <i class="fas fa-home"></i> Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-action="Categories" asp-controller="Books">
+                            <i class="fas fa-th-large"></i> Categories
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-action="BestSellers" asp-controller="Books">
+                            <i class="fas fa-fire"></i> Best Sellers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a asp-action="NewBooks" asp-controller="Books">
+                            <i class="fas fa-star"></i> New Releases
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <div>
+        @RenderBody()
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-section">
+                    <h3>BookVerse</h3>
+                    <p style="color: #bbb; margin-bottom: 1.5rem; line-height: 1.6;">Your premier destination for discovering exceptional books across all genres. Join millions of readers in exploring the world of literature.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Shop</h3>
+                    <ul>
+                        <li><a href="#">All Books</a></li>
+                        <li><a href="#">New Releases</a></li>
+                        <li><a href="#">Best Sellers</a></li>
+                        <li><a href="#">Pre-Orders</a></li>
+                        <li><a href="#">eBooks</a></li>
+                        <li><a href="#">Audiobooks</a></li>
+                        <li><a href="#">Gift Cards</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Customer Care</h3>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Order Status</a></li>
+                        <li><a href="#">Shipping Information</a></li>
+                        <li><a href="#">Returns & Exchanges</a></li>
+                        <li><a href="#">Size Guide</a></li>
+                        <li><a href="#">Live Chat Support</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Company</h3>
+                    <ul>
+                        <li><a href="#">About Us</a></li>
+                        <li><a href="#">Careers</a></li>
+                        <li><a href="#">Press Center</a></li>
+                        <li><a href="#">Authors Portal</a></li>
+                        <li><a href="#">Publishers</a></li>
+                        <li><a href="#">Affiliate Program</a></li>
+                        <li><a href="#">Sustainability</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-section">
+                    <h3>Legal</h3>
+                    <ul>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Cookie Policy</a></li>
+                        <li><a href="#">Accessibility</a></li>
+                        <li><a href="#">Intellectual Property</a></li>
+                        <li><a href="#">Community Guidelines</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 BookVerse. All rights reserved. | Crafted with <i class="fas fa-heart" style="color: var(--light-green);"></i> for book enthusiasts worldwide.</p>
+            </div>
+        </div>
+    </footer>
+    @RenderSection("Scripts", required: false)
+
+    <script>
+        // Global Add-to-Cart Form Interceptor (AJAX Alert)
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (form && form.action && form.action.toLowerCase().includes('/cart/addtocart')) {
+                e.preventDefault();
+
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) submitBtn.disabled = true;
+
+                const formData = new FormData(form);
+                if (!formData.get('Quantity') && formData.get('quantity')) {
+                    formData.append('Quantity', formData.get('quantity'));
+                } else if (!formData.get('Quantity')) {
+                    formData.append('Quantity', '1');
+                }
+                if (!formData.get('BookId') && formData.get('bookId')) {
+                    formData.append('BookId', formData.get('bookId'));
+                }
+
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                .then(response => {
+                    if (response.redirected) {
+                        window.location.href = response.url;
+                        return null;
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (!data) return;
+                    if (data.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'تمت الإضافة!',
+                            text: data.message || 'تمت إضافة الكتاب إلى سلة التسوق بنجاح',
+                            confirmButtonText: 'حسناً',
+                            confirmButtonColor: '#1e293b',
+                            timer: 2500,
+                            timerProgressBar: true
+                        });
+                        if (data.itemsCount !== undefined) {
+                            updateCartBadge(data.itemsCount);
+                        }
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'تعذرت الإضافة',
+                            text: data.message || 'تعذر إضافة الكتاب إلى السلة',
+                            confirmButtonText: 'حسناً',
+                            confirmButtonColor: '#dc2626'
+                        });
+                        if (data.requireLogin) {
+                            setTimeout(() => { window.location.href = '/AccountUser/Login'; }, 2000);
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error('Error adding to cart:', err);
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'خطأ',
+                        text: 'حدث خطأ أثناء إضافة الكتاب إلى السلة',
+                        confirmButtonColor: '#1e293b'
+                    });
+                })
+                .finally(() => {
+                    if (submitBtn) submitBtn.disabled = false;
+                });
+            }
+        });
+
+        // ===== Cart badge helpers =====
+        function updateCartBadge(count) {
+            const badge = document.getElementById('cartCount');
+            if (!badge) return;
+            badge.textContent = count;
+            if (count <= 0) {
+                badge.classList.add('hidden');
+            } else {
+                badge.classList.remove('hidden');
+                // bump animation
+                badge.classList.remove('bump');
+                void badge.offsetWidth; // reflow
+                badge.classList.add('bump');
+                setTimeout(() => badge.classList.remove('bump'), 300);
+            }
+        }
+
+        function loadCartCount() {
+            const badge = document.getElementById('cartCount');
+            if (!badge) return;
+            fetch('/Cart/GetCount', { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.json())
+                .then(data => updateCartBadge(data.count || 0))
+                .catch(() => {});
+        }
+
+        // Load count when page opens
+        document.addEventListener('DOMContentLoaded', loadCartCount);
+
+        // ===== User notifications =====
+        const notificationEndpoints = {
+            list: '@Url.Action("GetNotifications", "Notification")',
+            count: '@Url.Action("GetUnreadCount", "Notification")',
+            markOne: '@Url.Action("MarkAsRead", "Notification")',
+            markAll: '@Url.Action("MarkAllAsRead", "Notification")'
+        };
+
+        const notificationState = {
+            loaded: false,
+            open: false
+        };
+
+        function getAntiForgeryToken() {
+            return document.querySelector('#notificationAntiForgeryForm input[name="__RequestVerificationToken"]')?.value
+                || document.querySelector('input[name="__RequestVerificationToken"]')?.value
+                || '';
+        }
+
+        function updateNotificationBadge(count) {
+            const badge = document.getElementById('notificationCount');
+            if (!badge) return;
+            badge.textContent = count > 99 ? '99+' : count;
+            badge.classList.toggle('hidden', count <= 0);
+        }
+
+        function getJsonValue(obj, camelName, pascalName, fallback = null) {
+            if (!obj) return fallback;
+            return obj[camelName] ?? obj[pascalName] ?? fallback;
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function getNotificationMeta(type, title) {
+            const numType = Number(type ?? 0);
+            const typeText = String(type ?? '').toLowerCase();
+            const isRejected = numType === 1 || typeText === '1' || typeText === 'orderrejected';
+            const isDelivered = numType === 3 || typeText === '3' || typeText === 'orderdelivered';
+            const isShipped = numType === 2 || typeText === '2' || typeText === 'ordershipped';
+            const isProcessing = numType === 4 || typeText === '4' || typeText === 'orderprocessing';
+
+            if (isRejected) {
+                return {
+                    className: 'notification-rejected',
+                    icon: 'fa-circle-xmark',
+                    titleHtml: formatRejectedTitle(title)
+                };
+            }
+
+            if (isDelivered) {
+                return {
+                    className: 'notification-delivered',
+                    icon: 'fa-circle-check',
+                    titleHtml: `<span class="notification-status-pill notification-status-pill-green"><i class="fas fa-circle-check" aria-hidden="true"></i> ${escapeHtml(title || 'تم تسليم الطلب')}</span>`
+                };
+            }
+
+            if (isShipped) {
+                return {
+                    className: 'notification-shipped',
+                    icon: 'fa-truck-fast',
+                    titleHtml: escapeHtml(title || 'تم شحن الطلب')
+                };
+            }
+
+            if (isProcessing) {
+                return {
+                    className: 'notification-processing',
+                    icon: 'fa-box-open',
+                    titleHtml: escapeHtml(title || 'طلبك قيد التجهيز')
+                };
+            }
+
+            return {
+                className: '',
+                icon: 'fa-bell',
+                titleHtml: escapeHtml(title || 'إشعار جديد')
+            };
+        }
+
+        function formatRejectedTitle(title) {
+            const rawTitle = String(title || 'تم إلغاء الطلب');
+            const orderMatch = rawTitle.match(/#?ORD-[A-Za-z0-9-]+/i) || rawTitle.match(/#([A-Za-z0-9-]+)/);
+            const orderNumber = orderMatch ? orderMatch[0].replace(/^#/, '') : '';
+
+            return `
+                <span class="notification-status-pill">
+                    <i class="fas fa-circle-xmark" aria-hidden="true"></i>
+                    تم إلغاء الطلب
+                </span>
+                ${orderNumber ? `<span class="notification-order-number">#${escapeHtml(orderNumber)}</span>` : ''}`;
+        }
+
+        function renderNotifications(data) {
+            const list = document.getElementById('notificationList');
+            if (!list) return;
+
+            const notifications = getJsonValue(data, 'notifications', 'Notifications', []);
+            const unreadCount = getJsonValue(data, 'unreadCount', 'UnreadCount', 0);
+            updateNotificationBadge(unreadCount);
+
+            if (!notifications.length) {
+                list.innerHTML = '<div class="notification-empty">لا توجد إشعارات حالياً</div>';
+                return;
+            }
+
+            list.innerHTML = notifications.map(item => {
+                const id = getJsonValue(item, 'id', 'Id', 0);
+                const title = getJsonValue(item, 'title', 'Title', '');
+                const message = escapeHtml(getJsonValue(item, 'message', 'Message', ''));
+                const type = getJsonValue(item, 'type', 'Type', 0);
+                const timeAgo = escapeHtml(getJsonValue(item, 'timeAgo', 'TimeAgo', ''));
+                const createdAt = String(getJsonValue(item, 'createdAt', 'CreatedAt', '') || '');
+                const date = timeAgo || escapeHtml(createdAt.slice(0, 10));
+                const targetUrl = escapeHtml(getJsonValue(item, 'targetUrl', 'TargetUrl', ''));
+                const isRead = getJsonValue(item, 'isRead', 'IsRead', false);
+
+                const meta = getNotificationMeta(type, title);
+
+                return `
+                    <button type="button" class="notification-item ${meta.className} ${isRead ? '' : 'unread'}" data-id="${id}" data-url="${targetUrl}">
+                        <span class="notification-item-icon"><i class="fas ${meta.icon}"></i></span>
+                        <span class="notification-item-body">
+                            <p class="notification-item-title">${meta.titleHtml}</p>
+                            ${message ? `<p class="notification-item-message">${message}</p>` : ''}
+                            <span class="notification-item-time">${date}</span>
+                        </span>
+                    </button>`;
+            }).join('');
+        }
+
+        function loadNotificationCount() {
+            const badge = document.getElementById('notificationCount');
+            if (!badge || !notificationEndpoints.count) return;
+
+            fetch(notificationEndpoints.count, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.ok ? r.json() : null)
+                .then(data => {
+                    if (!data) return;
+                    updateNotificationBadge(getJsonValue(data, 'unreadCount', 'UnreadCount', 0));
+                })
+                .catch(() => {});
+        }
+
+        function loadNotifications(force = false) {
+            const list = document.getElementById('notificationList');
+            if (!list || !notificationEndpoints.list) return;
+            if (notificationState.loaded && !force) return;
+
+            list.innerHTML = '<div class="notification-loading">Loading notifications...</div>';
+            fetch(notificationEndpoints.list, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(r => r.ok ? r.json() : Promise.reject())
+                .then(data => {
+                    notificationState.loaded = true;
+                    renderNotifications(data);
+                })
+                .catch(() => {
+                    list.innerHTML = '<div class="notification-empty notification-error">Could not load notifications</div>';
+                });
+        }
+
+        function postNotification(endpoint, values = {}) {
+            const token = getAntiForgeryToken();
+            const body = new URLSearchParams();
+            Object.keys(values).forEach(key => body.append(key, values[key]));
+            if (token) body.append('__RequestVerificationToken', token);
+
+            return fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                    'RequestVerificationToken': token,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body
+            }).then(r => r.ok ? r.json() : Promise.reject());
+        }
+
+        function closeNotificationDropdown() {
+            const dropdown = document.getElementById('notificationDropdown');
+            const toggle = document.getElementById('notificationToggle');
+            if (!dropdown || !toggle) return;
+            dropdown.classList.remove('show');
+            toggle.setAttribute('aria-expanded', 'false');
+            notificationState.open = false;
+        }
+
+        function setupNotifications() {
+            const root = document.getElementById('notificationRoot');
+            const toggle = document.getElementById('notificationToggle');
+            const dropdown = document.getElementById('notificationDropdown');
+            const list = document.getElementById('notificationList');
+            const markAll = document.getElementById('notificationMarkAll');
+
+            if (!root || !toggle || !dropdown || !list) return;
+
+            toggle.addEventListener('click', function (event) {
+                event.stopPropagation();
+                notificationState.open = !notificationState.open;
+                dropdown.classList.toggle('show', notificationState.open);
+                toggle.setAttribute('aria-expanded', String(notificationState.open));
+                if (notificationState.open) loadNotifications();
+            });
+
+            dropdown.addEventListener('click', function (event) {
+                event.stopPropagation();
+            });
+
+            list.addEventListener('click', function (event) {
+                const item = event.target.closest('.notification-item');
+                if (!item) return;
+
+                const id = item.dataset.id;
+                const targetUrl = item.dataset.url;
+
+                if (!id) {
+                    if (targetUrl) window.location.href = targetUrl;
+                    return;
+                }
+
+                postNotification(notificationEndpoints.markOne, { id })
+                    .then(data => {
+                        updateNotificationBadge(getJsonValue(data, 'unreadCount', 'UnreadCount', 0));
+                        item.classList.remove('unread');
+                    })
+                    .finally(() => {
+                        if (targetUrl) window.location.href = targetUrl;
+                    });
+            });
+
+            if (markAll) {
+                markAll.addEventListener('click', function () {
+                    postNotification(notificationEndpoints.markAll)
+                        .then(data => {
+                            updateNotificationBadge(getJsonValue(data, 'unreadCount', 'UnreadCount', 0));
+                            loadNotifications(true);
+                        })
+                        .catch(() => {});
+                });
+            }
+
+            document.addEventListener('click', closeNotificationDropdown);
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') closeNotificationDropdown();
+            });
+
+            loadNotificationCount();
+        }
+
+        document.addEventListener('DOMContentLoaded', setupNotifications);
+
+        // User Account Dropdown Toggle
+        document.addEventListener('DOMContentLoaded', function () {
+            const userMenuToggle = document.getElementById('userMenuToggle');
+            const userMenuRoot = document.getElementById('userMenuRoot');
+            if (userMenuToggle && userMenuRoot) {
+                userMenuToggle.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    userMenuRoot.classList.toggle('open');
+                });
+                document.addEventListener('click', function (e) {
+                    if (!userMenuRoot.contains(e.target)) {
+                        userMenuRoot.classList.remove('open');
+                    }
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') userMenuRoot.classList.remove('open');
+                });
+            }
+        });
+
+        // Cart Sidebar helpers
+        function toggleCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.querySelector('.cart-overlay');
+            if (sidebar && overlay) {
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+            }
+        }
+
+        function closeCart() {
+            const sidebar = document.getElementById('cartSidebar');
+            const overlay = document.querySelector('.cart-overlay');
+            if (sidebar && overlay) {
+                sidebar.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>

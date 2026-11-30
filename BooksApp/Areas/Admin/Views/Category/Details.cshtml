@@ -1,0 +1,132 @@
+﻿@model infrastructure.ViewModel.CategoryVM
+
+@{
+    ViewData["Title"] = "Category Details";
+}
+
+@section Styles {
+    <style>
+        .dx-details-container {
+            max-width: 700px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+        .dx-details-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        .dx-details-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dx-details-header h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .dx-details-body {
+            padding: 24px;
+        }
+        .dx-details-row {
+            display: flex;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .dx-details-row:last-child {
+            border-bottom: none;
+        }
+        .dx-details-label {
+            width: 160px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .dx-details-value {
+            flex: 1;
+            font-size: 0.92rem;
+            color: #0f172a;
+            font-weight: 500;
+        }
+        .dx-details-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 24px;
+            border-top: 1px solid #e2e8f0;
+            background: #fafbfc;
+        }
+    </style>
+}
+
+<div class="dx-details-container">
+    <div class="dx-details-card">
+        <div class="dx-details-header">
+            <h2>
+                <i class="fas fa-info-circle text-secondary"></i>
+                <span>Category Details</span>
+            </h2>
+            @if (Model.IsActive)
+            {
+                <span class="dx-badge dx-badge-active">Active</span>
+            }
+            else
+            {
+                <span class="dx-badge dx-badge-inactive">Inactive</span>
+            }
+        </div>
+
+        <div class="dx-details-body">
+            <div class="dx-details-row">
+                <div class="dx-details-label">Category Name</div>
+                <div class="dx-details-value">
+                    <strong>@Model.Name</strong>
+                </div>
+            </div>
+
+            <div class="dx-details-row">
+                <div class="dx-details-label">Description</div>
+                <div class="dx-details-value">
+                    @(string.IsNullOrEmpty(Model.Description) ? "No description provided." : Model.Description)
+                </div>
+            </div>
+
+            <div class="dx-details-row">
+                <div class="dx-details-label">Status</div>
+                <div class="dx-details-value">
+                    @(Model.IsActive ? "Active" : "Inactive")
+                </div>
+            </div>
+
+            <div class="dx-details-row">
+                <div class="dx-details-label">Books Count</div>
+                <div class="dx-details-value">
+                    <span class="dx-count-pill">@Model.BookCount</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dx-details-footer">
+            <a asp-action="Index" class="dx-btn-action" style="width: auto; padding: 6px 16px; gap: 6px;">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to List</span>
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="dx-btn-primary">
+                <i class="fas fa-pen"></i>
+                <span>Edit Category</span>
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,62 @@
+﻿@model infrastructure.ViewModel.CategoryCreateVM
+
+@{
+    ViewData["Title"] = "Add New Category";
+}
+
+@section Styles {
+    <style>
+        .form-container { display: none !important; }
+    </style>
+}
+
+<div class="dx-form-container">
+    <div class="dx-form-card">
+        <div class="dx-form-header">
+            <h2>
+                <i class="fas fa-plus-circle"></i>
+                <span>Add New Category</span>
+            </h2>
+        </div>
+
+        <div class="dx-form-body">
+            <form asp-action="Create" method="post">
+                <div class="dx-form-group">
+                    <label asp-for="Name" class="dx-label">Category Name</label>
+                    <input asp-for="Name" class="dx-input" placeholder="Enter category name" autofocus />
+                    <span asp-validation-for="Name" class="text-danger small"></span>
+                </div>
+
+                <div class="dx-form-group">
+                    <label asp-for="Description" class="dx-label">Description</label>
+                    <textarea asp-for="Description" class="dx-textarea" rows="4" placeholder="Enter category description..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+
+                <div class="dx-form-group">
+                    <label class="dx-checkbox-wrapper">
+                        <input asp-for="IsActive" class="dx-checkbox" />
+                        <span class="dx-checkbox-label">Category is Active</span>
+                    </label>
+                </div>
+
+                <div class="dx-form-footer">
+                    <a asp-action="Index" class="dx-btn-cancel">
+                        <i class="fas fa-times"></i>
+                        <span>Cancel</span>
+                    </a>
+                    <button type="submit" class="dx-btn-submit">
+                        <i class="fas fa-check"></i>
+                        <span>Save Category</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

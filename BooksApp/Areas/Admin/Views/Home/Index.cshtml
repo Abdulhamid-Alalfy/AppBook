@@ -1,0 +1,500 @@
+@model infrastructure.ViewModel.DashboardVM
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Admin Dashboard & Analytics";
+}
+
+<div class="container-fluid py-2">
+    <!-- Page Header -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800 fw-bold">
+                <i class="fas fa-chart-line text-primary me-2"></i> Analytics Dashboard
+            </h1>
+            <p class="text-muted small mb-0">Overview of store sales, orders, book catalog, and customer metrics.</p>
+        </div>
+        <div class="mt-3 mt-sm-0">
+            <a asp-area="Admin" asp-controller="Reports" asp-action="Index" class="btn btn-sm btn-primary shadow-sm me-2">
+                <i class="fas fa-file-excel fa-sm text-white-50 me-1"></i> Excel Reports & Import
+            </a>
+            <a asp-area="Admin" asp-controller="Order" asp-action="Index" class="btn btn-sm btn-outline-secondary shadow-sm">
+                <i class="fas fa-shopping-bag fa-sm me-1"></i> Manage Orders
+            </a>
+        </div>
+    </div>
+
+    <!-- Stat Cards Row -->
+    <div class="row g-3 mb-4">
+        <!-- Total Revenue -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100 rounded-3" style="border-left: 4px solid #2563eb !important; background: #fff;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs fw-bold text-primary text-uppercase mb-1">Total Revenue</div>
+                            <div class="h4 mb-0 fw-bold text-gray-800">@Model.TotalRevenue.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP</div>
+                            <small class="text-success"><i class="fas fa-arrow-up"></i> Valid Completed & Pending</small>
+                        </div>
+                        <div class="col-auto">
+                            <div class="p-3 rounded-circle bg-primary bg-opacity-10 text-primary">
+                                <i class="fas fa-coins fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Total Orders -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100 rounded-3" style="border-left: 4px solid #059669 !important; background: #fff;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs fw-bold text-success text-uppercase mb-1">Total Orders</div>
+                            <div class="h4 mb-0 fw-bold text-gray-800">@Model.TotalOrders</div>
+                            <small class="text-muted">Lifetime orders received</small>
+                        </div>
+                        <div class="col-auto">
+                            <div class="p-3 rounded-circle bg-success bg-opacity-10 text-success">
+                                <i class="fas fa-shopping-cart fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Orders -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100 rounded-3" style="border-left: 4px solid #d97706 !important; background: #fff;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs fw-bold text-warning text-uppercase mb-1">Pending Orders</div>
+                            <div class="h4 mb-0 fw-bold text-gray-800">@Model.PendingOrders</div>
+                            <small class="text-warning fw-semibold">Action needed to process</small>
+                        </div>
+                        <div class="col-auto">
+                            <div class="p-3 rounded-circle bg-warning bg-opacity-10 text-warning">
+                                <i class="fas fa-clock fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Books -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100 rounded-3" style="border-left: 4px solid #6366f1 !important; background: #fff;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs fw-bold text-uppercase mb-1" style="color: #6366f1;">Catalog Books</div>
+                            <div class="h4 mb-0 fw-bold text-gray-800">@Model.TotalBooks</div>
+                            <small class="text-muted">Active books in store</small>
+                        </div>
+                        <div class="col-auto">
+                            <div class="p-3 rounded-circle text-primary" style="background-color: #e0e7ff; color: #6366f1 !important;">
+                                <i class="fas fa-book fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registered Customers -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100 rounded-3" style="border-left: 4px solid #8b5cf6 !important; background: #fff;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs fw-bold text-uppercase mb-1" style="color: #8b5cf6;">Registered Users</div>
+                            <div class="h4 mb-0 fw-bold text-gray-800">@Model.TotalCustomers</div>
+                            <small class="text-muted">Total user accounts</small>
+                        </div>
+                        <div class="col-auto">
+                            <div class="p-3 rounded-circle" style="background-color: #ede9fe; color: #8b5cf6;">
+                                <i class="fas fa-users fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alert -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card border-0 shadow-sm h-100 rounded-3" style="border-left: 4px solid #dc2626 !important; background: #fff;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <div class="text-xs fw-bold text-danger text-uppercase mb-1">Low Stock Warning</div>
+                            <div class="h4 mb-0 fw-bold text-gray-800">@Model.LowStockBooksCount</div>
+                            <small class="text-danger fw-semibold">Books with ≤ 5 in stock</small>
+                        </div>
+                        <div class="col-auto">
+                            <div class="p-3 rounded-circle bg-danger bg-opacity-10 text-danger">
+                                <i class="fas fa-exclamation-triangle fa-2x"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1: Revenue Trends & Order Status -->
+    <div class="row mb-4">
+        <!-- Monthly Revenue Chart -->
+        <div class="col-xl-8 col-lg-7 mb-4 mb-lg-0">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-header bg-white py-3 d-flex flex-row align-items-center justify-content-between border-0">
+                    <h6 class="m-0 fw-bold text-primary">
+                        <i class="fas fa-chart-area me-1"></i> Revenue Trends (Monthly & Weekly)
+                    </h6>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary active" id="btnMonthly">Monthly</button>
+                        <button type="button" class="btn btn-outline-primary" id="btnWeekly">Past 7 Days</button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area" style="position: relative; height: 320px;">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Status Doughnut Chart -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-header bg-white py-3 d-flex flex-row align-items-center justify-content-between border-0">
+                    <h6 class="m-0 fw-bold text-primary">
+                        <i class="fas fa-chart-pie me-1"></i> Orders by Status
+                    </h6>
+                </div>
+                <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                    <div style="position: relative; height: 260px; width: 100%;">
+                        <canvas id="orderStatusChart"></canvas>
+                    </div>
+                    <div class="mt-3 text-center small text-muted">
+                        Total @Model.TotalOrders orders across all statuses
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2: Top Selling Books & Low Stock Warning -->
+    <div class="row mb-4">
+        <!-- Top 5 Selling Books -->
+        <div class="col-xl-6 col-lg-6 mb-4 mb-lg-0">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-header bg-white py-3 border-0">
+                    <h6 class="m-0 fw-bold text-primary">
+                        <i class="fas fa-trophy text-warning me-1"></i> Top 5 Best-Selling Books
+                    </h6>
+                </div>
+                <div class="card-body">
+                    @if (Model.TopSellingBooks != null && Model.TopSellingBooks.Any())
+                    {
+                        <div class="chart-bar" style="position: relative; height: 260px;">
+                            <canvas id="topBooksChart"></canvas>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-book-open fa-3x mb-3 text-gray-300"></i>
+                            <p>No sales data recorded yet.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Alert List -->
+        <div class="col-xl-6 col-lg-6">
+            <div class="card shadow-sm border-0 rounded-3 h-100">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-0">
+                    <h6 class="m-0 fw-bold text-danger">
+                        <i class="fas fa-exclamation-circle me-1"></i> Low Stock Alerts (≤ 5 units)
+                    </h6>
+                    <a asp-area="Admin" asp-controller="Book" asp-action="Index" class="btn btn-sm btn-outline-danger">
+                        View All Books
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.LowStockBooks != null && Model.LowStockBooks.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Book</th>
+                                        <th>Category</th>
+                                        <th>Price</th>
+                                        <th>Stock Left</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var book in Model.LowStockBooks)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @if (!string.IsNullOrEmpty(book.Image))
+                                                    {
+                                                        <img src="@Url.Content(book.Image)" class="rounded me-2" style="width: 32px; height: 42px; object-fit: cover;" />
+                                                    }
+                                                    <span class="fw-semibold text-truncate" style="max-width: 180px;" title="@book.Title">
+                                                        @book.Title
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td><span class="badge bg-light text-dark">@book.CategoryName</span></td>
+                                            <td>@book.Price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP</td>
+                                            <td>
+                                                <span class="badge bg-danger">@book.StockQuantity units</span>
+                                            </td>
+                                            <td>
+                                                <a asp-area="Admin" asp-controller="Book" asp-action="Edit" asp-route-id="@book.Id" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-plus"></i> Restock
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-success">
+                            <i class="fas fa-check-circle fa-3x mb-2 text-success"></i>
+                            <p class="mb-0">All books have healthy stock levels!</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-0">
+                    <h6 class="m-0 fw-bold text-primary">
+                        <i class="fas fa-history me-1"></i> Recent Orders
+                    </h6>
+                    <a asp-area="Admin" asp-controller="Order" asp-action="Index" class="btn btn-sm btn-primary">
+                        View All Orders
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    @if (Model.RecentOrders != null && Model.RecentOrders.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Order Number</th>
+                                        <th>Customer</th>
+                                        <th>Date</th>
+                                        <th>Total Amount</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var order in Model.RecentOrders)
+                                    {
+                                        <tr>
+                                            <td class="fw-bold text-primary">@order.OrderNumber</td>
+                                            <td>@order.CustomerName</td>
+                                            <td>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                            <td class="fw-bold">@order.TotalAmount.ToString("C")</td>
+                                            <td>
+                                                @switch (order.Status)
+                                                {
+                                                    case Domin.Models.OrderStatus.Pending:
+                                                        <span class="badge bg-warning text-dark">Pending</span>
+                                                        break;
+                                                    case Domin.Models.OrderStatus.Processing:
+                                                        <span class="badge bg-info text-dark">Processing</span>
+                                                        break;
+                                                    case Domin.Models.OrderStatus.Shipped:
+                                                        <span class="badge bg-primary">Shipped</span>
+                                                        break;
+                                                    case Domin.Models.OrderStatus.Delivered:
+                                                        <span class="badge bg-success">Delivered</span>
+                                                        break;
+                                                    case Domin.Models.OrderStatus.Cancelled:
+                                                        <span class="badge bg-danger">Cancelled</span>
+                                                        break;
+                                                }
+                                            </td>
+                                            <td>
+                                                <a asp-area="Admin" asp-controller="Order" asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-secondary">
+                                                    <i class="fas fa-eye"></i> Details
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-muted">
+                            No orders placed yet.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Modern Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script>
+        // Data passed from Razor Model
+        const monthlyLabels = @Html.Raw(JsonSerializer.Serialize(Model.MonthlyRevenue.Select(m => m.MonthLabel)));
+        const monthlyData = @Html.Raw(JsonSerializer.Serialize(Model.MonthlyRevenue.Select(m => m.Revenue)));
+
+        const weeklyLabels = @Html.Raw(JsonSerializer.Serialize(Model.WeeklyRevenue.Select(w => w.DateString)));
+        const weeklyData = @Html.Raw(JsonSerializer.Serialize(Model.WeeklyRevenue.Select(w => w.Revenue)));
+
+        const orderStatusLabels = @Html.Raw(JsonSerializer.Serialize(Model.OrderStatusCounts.Keys));
+        const orderStatusData = @Html.Raw(JsonSerializer.Serialize(Model.OrderStatusCounts.Values));
+
+        const topBookTitles = @Html.Raw(JsonSerializer.Serialize(Model.TopSellingBooks.Select(b => b.Title.Length > 20 ? b.Title.Substring(0, 20) + "..." : b.Title)));
+        const topBookUnits = @Html.Raw(JsonSerializer.Serialize(Model.TopSellingBooks.Select(b => b.UnitsSold)));
+
+        // 1. Revenue Chart (Area / Line Chart)
+        const ctxRevenue = document.getElementById('revenueChart').getContext('2d');
+        let revenueChart = new Chart(ctxRevenue, {
+            type: 'line',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: 'Revenue (EGP)',
+                    data: monthlyData,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#2563eb'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Revenue: ' + Number(context.raw).toLocaleString() + ' EGP';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) { return value + ' EGP'; }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Toggle Monthly vs Weekly
+        document.getElementById('btnMonthly').addEventListener('click', function() {
+            this.classList.add('active');
+            document.getElementById('btnWeekly').classList.remove('active');
+            revenueChart.data.labels = monthlyLabels;
+            revenueChart.data.datasets[0].data = monthlyData;
+            revenueChart.update();
+        });
+
+        document.getElementById('btnWeekly').addEventListener('click', function() {
+            this.classList.add('active');
+            document.getElementById('btnMonthly').classList.remove('active');
+            revenueChart.data.labels = weeklyLabels;
+            revenueChart.data.datasets[0].data = weeklyData;
+            revenueChart.update();
+        });
+
+        // 2. Order Status Doughnut Chart
+        const ctxStatus = document.getElementById('orderStatusChart').getContext('2d');
+        new Chart(ctxStatus, {
+            type: 'doughnut',
+            data: {
+                labels: orderStatusLabels,
+                datasets: [{
+                    data: orderStatusData,
+                    backgroundColor: ['#f59e0b', '#0ea5e9', '#3b82f6', '#10b981', '#ef4444'],
+                    borderWidth: 2,
+                    hoverOffset: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, padding: 10 }
+                    }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // 3. Top Selling Books Bar Chart
+        if (topBookTitles.length > 0) {
+            const ctxTopBooks = document.getElementById('topBooksChart').getContext('2d');
+            new Chart(ctxTopBooks, {
+                type: 'bar',
+                data: {
+                    labels: topBookTitles,
+                    datasets: [{
+                        label: 'Copies Sold',
+                        data: topBookUnits,
+                        backgroundColor: '#6366f1',
+                        borderRadius: 6,
+                        maxBarThickness: 35
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y', // Horizontal bars
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

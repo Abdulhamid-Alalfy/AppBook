@@ -1,0 +1,485 @@
+﻿:root {
+    --primary-green: #2E8B57;
+    --light-green: #3CB371;
+    --dark-green: #228B22;
+    --accent-green: #00FF7F;
+    --pure-white: #FFFFFF;
+    --light-gray: #F8F9FA;
+    --medium-gray: #E9ECEF;
+    --text-dark: #2C3E50;
+    --shadow: 0 10px 30px rgba(46, 139, 87, 0.1);
+    --shadow-hover: 0 15px 40px rgba(46, 139, 87, 0.2);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    color: var(--text-dark);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+/* Background Animation */
+.bg-animated {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background: linear-gradient(45deg, var(--light-gray), var(--pure-white));
+    opacity: 0.8;
+}
+
+    .bg-animated::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 20% 80%, rgba(46, 139, 87, 0.05) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(60, 179, 113, 0.05) 0%, transparent 50%), radial-gradient(circle at 40% 40%, rgba(34, 139, 34, 0.03) 0%, transparent 50%);
+        animation: float 20s ease-in-out infinite;
+    }
+
+@keyframes float {
+    0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-20px) rotate(2deg);
+    }
+}
+
+/* Container */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+    position: relative;
+    z-index: 1;
+}
+
+/* Glass Card Effect */
+.glass-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    transition: all 0.4s ease;
+    overflow: hidden;
+    position: relative;
+}
+
+    .glass-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, var(--primary-green), var(--light-green), var(--primary-green));
+    }
+
+    .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+    }
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-50px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.fade-in {
+    animation: fadeIn 0.8s ease forwards;
+}
+
+.slide-in-right {
+    animation: slideInRight 0.8s ease forwards;
+}
+
+.slide-in-left {
+    animation: slideInLeft 0.8s ease forwards;
+}
+
+/* Breadcrumb */
+.breadcrumb-container {
+    margin-bottom: 2rem;
+}
+
+.breadcrumb {
+    background: var(--pure-white);
+    border-radius: 15px;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    margin-bottom: 0;
+}
+
+.breadcrumb-item a {
+    color: var(--primary-green);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+    .breadcrumb-item a:hover {
+        color: var(--dark-green);
+    }
+
+.breadcrumb-item.active {
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+/* Book Image */
+.book-image-container {
+    position: relative;
+    text-align: center;
+    padding: 2rem;
+}
+
+.book-image {
+    max-width: 100%;
+    height: auto;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    transition: transform 0.4s ease;
+}
+
+    .book-image:hover {
+        transform: scale(1.05);
+    }
+
+.book-placeholder {
+    background: linear-gradient(135deg, var(--light-green), var(--primary-green));
+    color: var(--pure-white);
+    padding: 4rem 2rem;
+    border-radius: 15px;
+    font-size: 4rem;
+}
+
+/* Book Information */
+.book-header {
+    background: linear-gradient(135deg, var(--primary-green), var(--light-green));
+    color: var(--pure-white);
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+    .book-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+
+@keyframes rotate {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.book-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    margin: 0;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: relative;
+    z-index: 1;
+}
+
+/* Info Rows */
+.info-row {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--medium-gray);
+    transition: background-color 0.3s ease;
+}
+
+    .info-row:hover {
+        background-color: rgba(46, 139, 87, 0.02);
+        margin: 0 -1rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+        border-radius: 10px;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+    }
+
+.info-label {
+    font-weight: 700;
+    color: var(--primary-green);
+    min-width: 150px;
+    margin-right: 1rem;
+}
+
+.info-value {
+    flex: 1;
+    color: var(--text-dark);
+}
+
+/* Custom Badges */
+.custom-badge {
+    background: linear-gradient(135deg, var(--primary-green), var(--light-green));
+    color: var(--pure-white);
+    padding: 0.5rem 1rem;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-block;
+    margin: 0.2rem;
+    box-shadow: 0 4px 8px rgba(46, 139, 87, 0.3);
+    transition: transform 0.3s ease;
+}
+
+    .custom-badge:hover {
+        transform: translateY(-2px);
+    }
+
+.stock-available {
+    background: linear-gradient(135deg, var(--accent-green), var(--light-green));
+}
+
+.stock-unavailable {
+    background: linear-gradient(135deg, #dc3545, #e74c3c);
+}
+
+/* Price Display */
+.price-display {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--primary-green);
+    text-shadow: 0 2px 4px rgba(46, 139, 87, 0.1);
+}
+
+/* Rating */
+.rating-container {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+
+.star {
+    color: #ffc107;
+    font-size: 1.2rem;
+    filter: drop-shadow(0 2px 4px rgba(255, 193, 7, 0.3));
+}
+
+/* Buttons */
+.btn-custom {
+    padding: 0.75rem 2rem;
+    border-radius: 25px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.4s ease;
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-success-custom {
+    background: linear-gradient(135deg, var(--primary-green), var(--light-green));
+    color: var(--pure-white);
+    box-shadow: 0 8px 16px rgba(46, 139, 87, 0.3);
+}
+
+    .btn-success-custom:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 24px rgba(46, 139, 87, 0.4);
+    }
+
+.btn-outline-custom {
+    background: var(--pure-white);
+    color: var(--primary-green);
+    border: 2px solid var(--primary-green);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+    .btn-outline-custom:hover {
+        background: var(--primary-green);
+        color: var(--pure-white);
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(46, 139, 87, 0.3);
+    }
+
+/* Section Headers */
+.section-header {
+    background: linear-gradient(135deg, var(--light-gray), var(--pure-white));
+    padding: 1.5rem 2rem;
+    border-bottom: 3px solid var(--primary-green);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.section-icon {
+    color: var(--primary-green);
+    font-size: 1.5rem;
+}
+
+.section-header h4 {
+    color: var(--text-dark);
+    font-weight: 700;
+}
+
+/* Reviews */
+.review-item {
+    background: var(--pure-white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    border-left: 4px solid var(--primary-green);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease;
+}
+
+    .review-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    }
+
+.reviewer-name {
+    font-weight: 700;
+    color: var(--primary-green);
+    margin-bottom: 0.5rem;
+}
+
+/* Similar Books */
+.similar-book-card {
+    background: var(--pure-white);
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.4s ease;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+    border: 1px solid var(--medium-gray);
+}
+
+    .similar-book-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(46, 139, 87, 0.15);
+        border-color: var(--primary-green);
+    }
+
+.similar-book-image {
+    border-radius: 10px;
+    max-height: 200px;
+    object-fit: cover;
+    margin-bottom: 1rem;
+}
+
+.similar-book-placeholder {
+    height: 200px;
+    background: linear-gradient(135deg, var(--light-gray), var(--medium-gray));
+    border-radius: 10px;
+    margin-bottom: 1rem;
+}
+
+/* Modal Styles */
+.modal-content {
+    background: var(--pure-white);
+    border-radius: 20px;
+    border: none;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+    background: linear-gradient(135deg, var(--primary-green), var(--light-green));
+    color: var(--pure-white);
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 1rem;
+    }
+
+    .book-title {
+        font-size: 1.8rem;
+    }
+
+    .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .info-label {
+        margin-right: 0;
+        margin-bottom: 0.5rem;
+        min-width: auto;
+    }
+
+    .btn-custom {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+}
+
+/* Scroll Animation */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(50px);
+    transition: all 0.8s ease;
+}
+
+    .animate-on-scroll.show {
+        opacity: 1;
+        transform: translateY(0);
+    }

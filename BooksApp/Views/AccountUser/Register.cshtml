@@ -1,0 +1,147 @@
+@model infrastructure.ViewModel.RegisterUserVM
+@{
+
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <link href="~/Web/css/Register.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-circle"></div>
+        <div class="floating-circle"></div>
+        <div class="floating-circle"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Register</h1>
+            <h4>RegisterModel</h4>
+        </div>
+
+        <div class="form-container">
+            <hr />
+            <div class="row">
+                <div class="col-md-4">
+                    <form asp-action="Register" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="form-group">
+                            <label asp-for="FullName" class="control-label"></label>
+                            <input asp-for="FullName" class="form-control" />
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Email" class="control-label"></label>
+                            <input asp-for="Email" class="form-control" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Password" class="control-label"></label>
+                            <input asp-for="Password" class="form-control" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="ConfirmPassword" class="control-label"></label>
+                            <input asp-for="ConfirmPassword" class="form-control" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="ImageFile" class="control-label"></label>
+                            <div class="file-upload-container" onclick="document.getElementById('imageUser').click()">
+                                <div class="file-upload-icon">📷</div>
+                                <div class="file-upload-text">Click to upload image</div>
+                                <small style="color: #666;">Choose a profile picture</small>
+                                <input type="file" asp-for="ImageFile" class="form-control" id="imageUser" accept="image/*" style="display: none;" onchange="previewImage(this)" />
+                                <div class="image-preview">
+                                    <img id="preview" class="preview-image" alt="Preview" />
+                                </div>
+                            </div>
+                            <span asp-validation-for="ImageFile" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="submit" value="Register" class="btn btn-primary" />
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="back-section">
+            <p>Already have an account? <a asp-action="Login">Login here</a></p>
+            <p><a asp-action="Index" asp-controller="Books">Back to Home</a></p>
+        </div>
+    </div>
+
+    <script>
+        // وظيفة عرض الصورة المختارة
+        function previewImage(input) {
+            const preview = document.getElementById('preview');
+            const uploadText = document.querySelector('.file-upload-text');
+            const uploadIcon = document.querySelector('.file-upload-icon');
+
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+
+                    // تغيير النص والأيقونة
+                    uploadText.textContent = 'Image selected: ' + input.files[0].name;
+                    uploadIcon.textContent = '✅';
+
+                    // تغيير لون الحاوية
+                    const container = document.querySelector('.file-upload-container');
+                    container.style.borderColor = '#66bb6a';
+                    container.style.background = '#e8f5e8';
+                }
+
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // تأثيرات تفاعلية للخانات
+        document.addEventListener('DOMContentLoaded', function() {
+            const formControls = document.querySelectorAll('.form-control:not([type="file"])');
+
+            formControls.forEach(input => {
+                input.addEventListener('focus', function() {
+                    const label = this.previousElementSibling;
+                    if (label && label.classList.contains('control-label')) {
+                        label.style.color = '#2e7d32';
+                        label.style.transform = 'translateY(-2px)';
+                    }
+                });
+
+                input.addEventListener('blur', function() {
+                    const label = this.previousElementSibling;
+                    if (label && label.classList.contains('control-label')) {
+                        label.style.color = '#2e7d32';
+                        label.style.transform = 'translateY(0)';
+                    }
+                });
+            });
+        });
+
+        // إضافة تأثير hover للزر
+        document.querySelector('.btn-primary').addEventListener('mouseover', function() {
+            this.style.transform = 'translateY(-3px)';
+        });
+
+        document.querySelector('.btn-primary').addEventListener('mouseout', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    </script>
+</body>
+</html>

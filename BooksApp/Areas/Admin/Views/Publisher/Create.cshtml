@@ -1,0 +1,162 @@
+@model infrastructure.ViewModel.PublisherCreateVM
+@{
+    ViewData["Title"] = "Create New Publisher";
+}
+
+@section Styles {
+    <style>
+        .pub-form-page { width: 100%; max-width: 1000px; margin: 0 auto; }
+        .pub-form-heading { display: flex; align-items: center; gap: 15px; margin: 4px 0 22px; }
+        .pub-form-heading-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 12px; background: #eff6ff; color: var(--admin-primary); font-size: 1.15rem; }
+        .pub-form-heading h1 { margin: 0; color: var(--admin-text); font-size: 1.5rem; font-weight: 800; }
+        .pub-form-heading p { margin: 5px 0 0; color: var(--admin-muted); }
+        .pub-form-card { overflow: hidden; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 10px; box-shadow: var(--admin-shadow); }
+        .pub-form-section { padding: 24px; }
+        .pub-form-section + .pub-form-section { border-top: 1px solid var(--admin-border); }
+        .pub-form-section-title { display: flex; align-items: center; gap: 9px; margin: 0 0 18px; color: var(--admin-text); font-size: 1rem; font-weight: 700; }
+        .pub-form-section-title i { color: var(--admin-primary); }
+        .pub-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; }
+        .pub-form-field { min-width: 0; margin: 0; }
+        .pub-form-field.pub-full { grid-column: 1 / -1; }
+        .pub-form-field > label { display: flex; align-items: center; gap: 7px; margin: 0 0 7px; color: var(--admin-text); font-size: .83rem; font-weight: 700; }
+        .pub-form-field > label i { color: var(--admin-primary); font-size: .8rem; }
+        .pub-form-field > label .required-mark { color: var(--admin-danger); }
+        .pub-form-field .form-control { width: 100%; min-height: 42px; padding: 9px 12px; }
+        .pub-form-error { display: block; margin-top: 5px; font-size: .78rem; }
+        .pub-form-validation:empty { display: none; }
+        .pub-form-validation.validation-summary-valid { display: none !important; }
+        /* Upload zone */
+        .pub-upload-zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 130px; padding: 24px; border: 2px dashed var(--admin-border-strong); border-radius: 8px; background: var(--admin-surface-muted); cursor: pointer; transition: border-color .2s, background .2s; text-align: center; }
+        .pub-upload-zone:hover, .pub-upload-zone.drag-over { border-color: var(--admin-primary); background: #eff6ff; }
+        .pub-upload-zone i { font-size: 1.8rem; color: var(--admin-primary); }
+        .pub-upload-title { color: var(--admin-text); font-weight: 600; font-size: .88rem; }
+        .pub-upload-sub { color: var(--admin-muted); font-size: .76rem; }
+        .pub-upload-real { display: none; }
+        .pub-preview-img { display: none; max-width: 140px; max-height: 140px; border-radius: 8px; object-fit: cover; border: 2px solid var(--admin-border); margin-top: 10px; }
+        .pub-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--admin-border); background: var(--admin-surface-muted); }
+        .pub-form-actions .btn { min-height: 40px; padding: 9px 20px; font-weight: 700; }
+        .pub-form-spinner { display: none; width: 15px; height: 15px; margin-inline-start: 8px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: pub-spin .7s linear infinite; }
+        @@keyframes pub-spin { to { transform: rotate(360deg); } }
+        @@media (max-width: 767.98px) {
+            .pub-form-section { padding: 19px 16px; }
+            .pub-form-grid { grid-template-columns: 1fr; gap: 15px; }
+            .pub-form-actions { align-items: stretch; flex-direction: column-reverse; padding: 14px 16px; }
+            .pub-form-actions .btn { width: 100%; }
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <main class="pub-form-page">
+        <header class="pub-form-heading">
+            <div class="pub-form-heading-icon" aria-hidden="true"><i class="fas fa-building"></i></div>
+            <div>
+                <h1>Create New Publisher</h1>
+                <p>Add a new publisher to your book catalog.</p>
+            </div>
+        </header>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success mb-3" role="status"><i class="fas fa-check-circle mr-1"></i>@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger mb-3" role="alert"><i class="fas fa-exclamation-circle mr-1"></i>@TempData["ErrorMessage"]</div>
+        }
+
+        <div class="pub-form-card">
+            <form asp-action="Create" method="post" enctype="multipart/form-data" id="publisherForm">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger pub-form-validation m-3" role="alert"></div>
+
+                <section class="pub-form-section" aria-labelledby="pub-info-heading">
+                    <h2 class="pub-form-section-title" id="pub-info-heading"><i class="fas fa-id-card"></i> Publisher Information</h2>
+                    <div class="pub-form-grid">
+                        <div class="pub-form-field">
+                            <label asp-for="Name"><i class="fas fa-building"></i> Publisher Name <span class="required-mark">*</span></label>
+                            <input asp-for="Name" class="form-control" placeholder="Enter publisher name" maxlength="255" autocomplete="off" autofocus />
+                            <span asp-validation-for="Name" class="text-danger pub-form-error"></span>
+                        </div>
+                        <div class="pub-form-field">
+                            <label asp-for="Phone"><i class="fas fa-phone"></i> Phone Number</label>
+                            <input asp-for="Phone" class="form-control" placeholder="e.g. +966 50 000 0000" maxlength="30" />
+                            <span asp-validation-for="Phone" class="text-danger pub-form-error"></span>
+                        </div>
+                        <div class="pub-form-field pub-full">
+                            <label asp-for="Address"><i class="fas fa-map-marker-alt"></i> Address</label>
+                            <input asp-for="Address" class="form-control" placeholder="Enter complete address" maxlength="500" />
+                            <span asp-validation-for="Address" class="text-danger pub-form-error"></span>
+                        </div>
+                        <div class="pub-form-field pub-full">
+                            <label asp-for="Email"><i class="fas fa-envelope"></i> Email Address</label>
+                            <input asp-for="Email" class="form-control" type="email" placeholder="publisher@example.com" maxlength="255" />
+                            <span asp-validation-for="Email" class="text-danger pub-form-error"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="pub-form-section" aria-labelledby="pub-image-heading">
+                    <h2 class="pub-form-section-title" id="pub-image-heading"><i class="fas fa-image"></i> Publisher Image</h2>
+                    <div class="pub-form-field">
+                        <div class="pub-upload-zone" id="pubUploadZone" role="button" tabindex="0" aria-label="Upload publisher image">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <div class="pub-upload-title">Click to upload or drag &amp; drop</div>
+                            <div class="pub-upload-sub">PNG, JPG, GIF · up to 5 MB</div>
+                        </div>
+                        <input asp-for="ImagePath" class="pub-upload-real" type="file" accept="image/*" id="pubFileInput" />
+                        <img id="pubPreviewImg" class="pub-preview-img" alt="Image preview" />
+                        <span asp-validation-for="ImagePath" class="text-danger pub-form-error"></span>
+                    </div>
+                </section>
+
+                <footer class="pub-form-actions">
+                    <a asp-action="Index" class="btn btn-secondary"><i class="fas fa-arrow-left mr-1"></i> Back to Publishers</a>
+                    <button type="submit" class="btn btn-primary" id="pubSubmit">
+                        <i class="fas fa-save mr-1"></i><span>Save Publisher</span><span class="pub-form-spinner" aria-hidden="true"></span>
+                    </button>
+                </footer>
+            </form>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        (() => {
+            const form = document.getElementById('publisherForm');
+            const button = document.getElementById('pubSubmit');
+            const spinner = button.querySelector('.pub-form-spinner');
+            const uploadZone = document.getElementById('pubUploadZone');
+            const fileInput = document.getElementById('pubFileInput');
+            const previewImg = document.getElementById('pubPreviewImg');
+
+            uploadZone.addEventListener('click', () => fileInput.click());
+            uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+            uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+            uploadZone.addEventListener('drop', e => {
+                e.preventDefault();
+                uploadZone.classList.remove('drag-over');
+                if (e.dataTransfer.files[0]) { fileInput.files = e.dataTransfer.files; showPreview(e.dataTransfer.files[0]); }
+            });
+            fileInput.addEventListener('change', () => { if (fileInput.files[0]) showPreview(fileInput.files[0]); });
+
+            function showPreview(file) {
+                const reader = new FileReader();
+                reader.onload = e => { previewImg.src = e.target.result; previewImg.style.display = 'block'; };
+                reader.readAsDataURL(file);
+            }
+
+            form.addEventListener('submit', event => {
+                const valid = window.jQuery && jQuery.validator
+                    ? jQuery(form).valid() && form.checkValidity()
+                    : form.checkValidity();
+                if (!valid) { event.preventDefault(); form.reportValidity(); return; }
+                button.disabled = true;
+                button.querySelector('span').textContent = 'Saving...';
+                spinner.style.display = 'inline-block';
+            });
+        })();
+    </script>
+}

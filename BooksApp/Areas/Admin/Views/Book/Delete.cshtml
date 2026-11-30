@@ -1,0 +1,202 @@
+@model infrastructure.ViewModel.BookVM
+@{
+    ViewData["Title"] = "Delete Book";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <link href="~/Admin/css/admin-theme.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <div class="card delete-card border-0 rounded-4 position-relative">
+                    <div class="floating-elements">
+                        <div class="floating-circle"></div>
+                        <div class="floating-circle"></div>
+                        <div class="floating-circle"></div>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <!-- Warning Section -->
+                        <div class="warning-section rounded-3 text-center position-relative">
+                            <div class="warning-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <h3 class="fw-bold mb-2">Warning!</h3>
+                            <p class="mb-0 fs-5">Are you sure you want to delete this book?</p>
+                            <small class="opacity-75">This action cannot be undone</small>
+                        </div>
+
+                        <!-- Book Details -->
+                        <div class="book-info-card card p-4 mb-4">
+                            <h5 class="text-center mb-4 text-primary">
+                                <i class="fas fa-book me-2"></i>
+                                Book Details
+                            </h5>
+
+                            <div class="row">
+                                <div class="col-lg-6 col-md-12">
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-heading text-primary me-2"></i>
+                                            Title
+                                        </div>
+                                        <p class="info-value">@Model.Title</p>
+                                    </div>
+
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-barcode text-info me-2"></i>
+                                            ISBN
+                                        </div>
+                                        <p class="info-value">@Model.ISBN</p>
+                                    </div>
+
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-coins text-success me-2"></i>
+                                            Price
+                                        </div>
+                                        <p class="info-value">@Model.Price</p>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-6 col-md-12">
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-align-left text-muted me-2"></i>
+                                            Description
+                                        </div>
+                                        <p class="info-value">@Model.Description</p>
+                                    </div>
+
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-boxes text-warning me-2"></i>
+                                            Quantity
+                                        </div>
+                                        <p class="info-value">@Model.StockQuantity</p>
+                                    </div>
+
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-calendar text-secondary me-2"></i>
+                                            Publication Date
+                                        </div>
+                                        <p class="info-value">@Model.PublicationDate.ToShortDateString()</p>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-toggle-on text-success me-2"></i>
+                                            Status
+                                        </div>
+                                        <span class="status-badge @(Model.IsActive ? "status-active" : "status-inactive")">
+                                            <i class="fas @(Model.IsActive ? "fa-check-circle" : "fa-times-circle") me-1"></i>
+                                            @(Model.IsActive ? "Active" : "Inactive")
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form for deletion -->
+                        <form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+                            <input type="hidden" asp-for="Id" />
+                            <input type="hidden" asp-for="ISBN" />
+                            <input type="hidden" asp-for="Title" />
+                            <input type="hidden" asp-for="CategoryId" />
+                            <input type="hidden" asp-for="PublisherId" />
+                            <input type="hidden" asp-for="Price" />
+                            <input type="hidden" asp-for="StockQuantity" />
+                            <input type="hidden" asp-for="PublicationDate" />
+                            <input type="hidden" asp-for="IsActive" />
+                            <input type="hidden" asp-for="Image" />
+
+                            <!-- Action Buttons -->
+                            <div class="action-buttons d-flex justify-content-center gap-3 flex-wrap">
+                                <button type="submit" class="btn btn-danger btn-lg px-4 py-3 rounded-pill text-white fw-bold">
+                                    <i class="fas fa-trash-alt me-2"></i>
+                                    Confirm Delete
+                                </button>
+                                <a asp-action="Index" class="btn btn-secondary btn-lg px-4 py-3 rounded-pill text-white fw-bold text-decoration-none">
+                                    <i class="fas fa-times me-2"></i>
+                                    Cancel
+                                </a>
+                            </div>
+                        </form>
+
+                        <!-- Additional Info -->
+                        <div class="text-center mt-4">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i>
+                                Please verify the details before proceeding
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Ripple effect for buttons
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                let ripple = document.createElement('span');
+                ripple.classList.add('position-absolute', 'rounded-circle');
+                ripple.style.width = ripple.style.height = '20px';
+                ripple.style.left = (e.clientX - button.getBoundingClientRect().left - 10) + 'px';
+                ripple.style.top = (e.clientY - button.getBoundingClientRect().top - 10) + 'px';
+                ripple.style.background = 'rgba(255,255,255,0.5)';
+                ripple.style.transform = 'scale(0)';
+                ripple.style.animation = 'ripple 0.6s linear';
+                ripple.style.pointerEvents = 'none';
+
+                button.style.position = 'relative';
+                button.style.overflow = 'hidden';
+                button.appendChild(ripple);
+
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+
+        // Hover effects for info items
+        document.querySelectorAll('.info-item').forEach(item => {
+            item.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateX(5px) scale(1.02)';
+            });
+            item.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0) scale(1)';
+            });
+        });
+
+        // Loading state on delete submission
+        document.querySelector('form').addEventListener('submit', function() {
+            const btn = this.querySelector('button[type="submit"]');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Deleting...';
+            btn.disabled = true;
+        });
+
+        // Confirmation dialog
+        document.querySelector('button[type="submit"]').addEventListener('click', function(e) {
+            if (!confirm('Are you sure you want to delete this book? This action cannot be undone.')) {
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

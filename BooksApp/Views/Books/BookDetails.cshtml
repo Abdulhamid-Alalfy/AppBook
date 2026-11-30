@@ -1,0 +1,255 @@
+@model infrastructure.ViewModel.BookDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Book.Title;
+    var book = Model.Book;
+    var hasCover = !string.IsNullOrWhiteSpace(book.Image);
+    var publicationDateValid = book.PublicationDate > new DateTime(1900, 1, 1);
+    var available = book.StockQuantity > 0;
+    var price = book.Price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US"));
+}
+
+@section Styles {
+    <link href="~/Web/css/BookDetailsModern.css" rel="stylesheet" asp-append-version="true" />
+}
+
+<main class="details-page">
+    <nav class="details-breadcrumb" aria-label="Breadcrumb">
+        <a asp-action="Index" asp-controller="Books"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+        <span aria-hidden="true">/</span>
+        <a asp-action="Categories" asp-controller="Books">Categories</a>
+        @if (!string.IsNullOrWhiteSpace(book.CategoryName))
+        {
+            <span aria-hidden="true">/</span>
+            <a asp-action="CategoryBooks" asp-controller="Books" asp-route-id="@book.CategoryId">@book.CategoryName</a>
+        }
+        <span aria-hidden="true">/</span>
+        <span class="details-breadcrumb-current">@book.Title</span>
+    </nav>
+
+    <section class="book-product" aria-labelledby="book-title">
+        <div class="product-cover-column">
+            <div class="product-cover-stage">
+                @if (hasCover)
+                {
+                    <img src="@book.Image" alt="Cover of @book.Title" class="product-cover" data-book-title="@book.Title" />
+                }
+                else
+                {
+                    <div class="product-cover-placeholder" role="img" aria-label="Cover unavailable for @book.Title">
+                        <span class="placeholder-mark"><i class="fas fa-book-open" aria-hidden="true"></i></span>
+                        <span class="placeholder-title">@book.Title</span>
+                        @if (book.Authors?.Any() == true)
+                        {
+                            <span class="placeholder-author">@book.Authors.First().Name</span>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="cover-caption"><i class="fas fa-book-open" aria-hidden="true"></i> BookVerse edition</div>
+        </div>
+
+        <div class="product-information">
+            @if (!string.IsNullOrWhiteSpace(book.CategoryName))
+            {
+                <a asp-action="CategoryBooks" asp-controller="Books" asp-route-id="@book.CategoryId" class="product-category">@book.CategoryName</a>
+            }
+
+            <h1 class="product-title" id="book-title">@book.Title</h1>
+
+            @if (book.Authors?.Any() == true)
+            {
+                <p class="product-author">by <strong>@string.Join(", ", book.Authors.Select(author => author.Name))</strong></p>
+            }
+            @if (!string.IsNullOrWhiteSpace(book.PublisherName))
+            {
+                <p class="product-publisher"><i class="fas fa-building" aria-hidden="true"></i> Published by <strong>@book.PublisherName</strong></p>
+            }
+
+            <div class="product-divider"></div>
+
+            <section class="product-description" aria-labelledby="description-heading">
+                <h2 id="description-heading">About this book</h2>
+                @if (!string.IsNullOrWhiteSpace(book.Description))
+                {
+                    <p>@book.Description</p>
+                }
+                else
+                {
+                    <p class="description-unavailable">A description for this title has not been added yet.</p>
+                }
+            </section>
+
+            <dl class="product-details-list">
+                @if (!string.IsNullOrWhiteSpace(book.ISBN))
+                {
+                    <div><dt>ISBN</dt><dd>@book.ISBN</dd></div>
+                }
+                @if (publicationDateValid)
+                {
+                    <div><dt>Published</dt><dd>@book.PublicationDate.ToString("MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</dd></div>
+                }
+                @if (!string.IsNullOrWhiteSpace(book.CategoryName))
+                {
+                    <div><dt>Category</dt><dd>@book.CategoryName</dd></div>
+                }
+                <div>
+                    <dt>Available Stock</dt>
+                    <dd>@book.StockQuantity @(book.StockQuantity == 1 ? "copy" : "copies")</dd>
+                </div>
+            </dl>
+        </div>
+
+        <aside class="purchase-card" aria-label="Purchase @book.Title">
+            <p class="purchase-eyebrow">Your next great read</p>
+            <div class="purchase-price"><span id="totalPriceDisplay">@price</span><span class="purchase-currency">EGP</span></div>
+
+            @if (available)
+            {
+                <p class="purchase-stock @(book.StockQuantity <= 5 ? "stock-limited" : "")">
+                    <span class="stock-indicator"></span>
+                    @(book.StockQuantity <= 5 ? $"Only {book.StockQuantity} left in stock" : $"In stock ({book.StockQuantity} available)")
+                </p>
+                <form asp-controller="Cart" asp-action="AddToCart" method="post" id="detailCartForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="BookId" value="@book.Id" />
+                    <label class="quantity-label" for="qtyInput">
+                        Quantity <span style="font-weight: 500; color: #7e8a80; font-size: 0.78rem;" id="availableStock">(Available: @book.StockQuantity)</span>
+                    </label>
+                    <div class="quantity-control">
+                        <button type="button" class="qty-button" aria-label="Decrease quantity" onclick="changeQuantity(-1)" id="decreaseBtn">−</button>
+                        <input type="number" id="qtyInput" name="Quantity" value="1" min="1" max="@book.StockQuantity" />
+                        <button type="button" class="qty-button" aria-label="Increase quantity" onclick="changeQuantity(1)" id="increaseBtn">+</button>
+                    </div>
+                    <button type="submit" class="purchase-button"><i class="fas fa-bag-shopping" aria-hidden="true"></i> Add to cart</button>
+                </form>
+            }
+            else
+            {
+                <p class="purchase-stock stock-unavailable"><span class="stock-indicator"></span> Currently unavailable</p>
+                <button type="button" class="purchase-button" disabled>Out of stock</button>
+            }
+
+            <form asp-action="AddToFavorite" asp-controller="Favorites" asp-route-bookId="@book.Id" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="favorite-link">
+                    <i class="far fa-heart" aria-hidden="true"></i> Save to favorites
+                </button>
+            </form>
+            <div class="purchase-note"><i class="fas fa-lock" aria-hidden="true"></i> Secure checkout</div>
+        </aside>
+    </section>
+
+    @if (Model.SimilarBooks?.Any() == true)
+    {
+        <section class="recommendations" aria-labelledby="recommendations-heading">
+            <div class="recommendations-heading">
+                <div>
+                    <p class="recommendations-eyebrow">Continue exploring</p>
+                    <h2 id="recommendations-heading">You may also enjoy</h2>
+                </div>
+                <a asp-action="Index" asp-controller="Books">Browse all books <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+            <div class="recommendation-grid">
+                @foreach (var similar in Model.SimilarBooks.Take(4))
+                {
+                    <article class="recommendation-card">
+                        <a asp-action="BookDetails" asp-controller="Books" asp-route-id="@similar.Id" class="recommendation-cover" aria-label="View @similar.Title">
+                            @if (!string.IsNullOrWhiteSpace(similar.Image))
+                            {
+                                <img src="@similar.Image" alt="Cover of @similar.Title" />
+                            }
+                            else
+                            {
+                                <span class="recommendation-placeholder"><i class="fas fa-book-open" aria-hidden="true"></i><span>@similar.Title</span></span>
+                            }
+                        </a>
+                        <div class="recommendation-info">
+                            <a asp-action="BookDetails" asp-controller="Books" asp-route-id="@similar.Id" class="recommendation-title">@similar.Title</a>
+                            <span class="recommendation-price">@similar.Price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP</span>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+</main>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.product-cover').forEach(image => {
+            const usePlaceholder = () => {
+                const cover = document.createElement('div');
+                cover.className = 'product-cover-placeholder';
+                cover.setAttribute('role', 'img');
+                cover.setAttribute('aria-label', 'Cover unavailable for ' + image.dataset.bookTitle);
+                const mark = document.createElement('span');
+                mark.className = 'placeholder-mark';
+                const icon = document.createElement('i');
+                icon.className = 'fas fa-book-open';
+                icon.setAttribute('aria-hidden', 'true');
+                mark.append(icon);
+                const title = document.createElement('span');
+                title.className = 'placeholder-title';
+                title.textContent = image.dataset.bookTitle;
+                cover.append(mark, title);
+                image.replaceWith(cover);
+            };
+            const checkCover = () => {
+                const ratio = image.naturalWidth / image.naturalHeight;
+                if (!image.naturalWidth || ratio < .38 || ratio > 1.1) usePlaceholder();
+            };
+            if (image.complete) checkCover();
+            else image.addEventListener('load', checkCover, { once: true });
+            image.addEventListener('error', usePlaceholder, { once: true });
+        });
+
+        const unitPrice = @book.Price.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        const maxStock = @book.StockQuantity;
+        
+        function changeQuantity(change) {
+            const input = document.getElementById('qtyInput');
+            if (!input) return;
+            const currentValue = parseInt(input.value) || 1;
+            const next = Math.min(maxStock, Math.max(1, currentValue + change));
+            input.value = next;
+            updateUI(next);
+        }
+
+        function updateUI(selectedQuantity) {
+            const remaining = maxStock - selectedQuantity;
+            
+            // Update available stock display
+            const availableStockSpan = document.getElementById('availableStock');
+            if (availableStockSpan) {
+                availableStockSpan.textContent = `(Available: ${remaining})`;
+            }
+            
+            // Update total price
+            document.getElementById('totalPriceDisplay').textContent = (unitPrice * selectedQuantity).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            
+            // Update buttons state
+            const decreaseBtn = document.getElementById('decreaseBtn');
+            const increaseBtn = document.getElementById('increaseBtn');
+            if (decreaseBtn) decreaseBtn.disabled = (selectedQuantity <= 1);
+            if (increaseBtn) increaseBtn.disabled = (selectedQuantity >= maxStock);
+        }
+
+        // Handle manual input
+        document.addEventListener('DOMContentLoaded', function() {
+            const qtyInput = document.getElementById('qtyInput');
+            if (qtyInput) {
+                qtyInput.addEventListener('input', function() {
+                    let value = parseInt(this.value) || 1;
+                    value = Math.min(maxStock, Math.max(1, value));
+                    this.value = value;
+                    updateUI(value);
+                });
+                updateUI(parseInt(qtyInput.value) || 1);
+            }
+        });
+    </script>
+}

@@ -1,0 +1,271 @@
+@model infrastructure.ViewModel.CheckOutVM
+
+@{
+    ViewData["Title"] = "Checkout";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;600;700&display=swap" rel="stylesheet" />
+    <link href="~/Web/css/CheckOut.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="main-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-shopping-cart"></i> Checkout</h1>
+            <p>Fill in your details to complete a secure purchase</p>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step">
+                <div class="step-circle">1</div>
+                <span>Cart</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step active">
+                <div class="step-circle">2</div>
+                <span>Checkout</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+                <div class="step-circle">3</div>
+                <span>Confirmation</span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-shipping-fast"></i> Shipping Information</h4>
+                    </div>
+                    <div class="card-body">
+                        <form asp-action="PlaceOrder" asp-controller="Order" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label asp-for="ShippingAddress" class="form-label">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        Shipping Address
+                                    </label>
+                                    <input asp-for="ShippingAddress" class="form-control" placeholder="Enter full shipping address" />
+                                    <span asp-validation-for="ShippingAddress" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="ShippingCity" class="form-label">
+                                        <i class="fas fa-city"></i>
+                                        City
+                                    </label>
+                                    <input asp-for="ShippingCity" class="form-control" placeholder="Select city" />
+                                    <span asp-validation-for="ShippingCity" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="ShippingPostalCode" class="form-label">
+                                        <i class="fas fa-mail-bulk"></i>
+                                        Postal Code
+                                    </label>
+                                    <input asp-for="ShippingPostalCode" class="form-control" placeholder="Postal code" />
+                                    <span asp-validation-for="ShippingPostalCode" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="PhoneNumber" class="form-label">
+                                        <i class="fas fa-phone"></i>
+                                        Phone Number
+                                    </label>
+                                    <input asp-for="PhoneNumber" class="form-control" type="tel" placeholder="+20 123 456 7890" />
+                                    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label asp-for="PaymentMethod" class="form-label">
+                                        <i class="fas fa-credit-card"></i>
+                                        Payment Method
+                                    </label>
+                                    <select asp-for="PaymentMethod" class="form-select" id="paymentMethodSelect">
+                                        <option value="1">Cash on Delivery</option>
+                                    </select>
+                                    <span asp-validation-for="PaymentMethod" class="text-danger"></span>
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <label asp-for="Notes" class="form-label">
+                                        <i class="fas fa-sticky-note"></i>
+                                        Additional Notes
+                                    </label>
+                                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Additional notes (optional)"></textarea>
+                                    <span asp-validation-for="Notes" class="text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-success btn-lg me-3" id="submitOrderBtn">
+                                    <i class="fas fa-check" id="submitOrderIcon"></i>
+                                    <span id="submitOrderText">Place Order</span>
+                                </button>
+                                <a href="@Url.Action("Index", "Cart")" class="btn btn-outline-secondary btn-lg">
+                                    <i class="fas fa-arrow-right"></i> Back to Cart
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <!-- Order Summary -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="fas fa-receipt"></i> Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        @foreach (var item in Model.Cart.CartItems)
+                        {
+                            <div class="order-item">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <h6 class="mb-1 text-muted">@item.BookName</h6>
+                                        <small>@item.Quantity × @item.BookPrice.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP</small>
+                                    </div>
+                                    <div>
+                                        <strong>@item.SubTotal.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="summary-section">
+                            <div class="summary-row d-flex justify-content-between">
+                                <span>Subtotal:</span>
+                                <span>@Model.Cart.TotalAmount.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP</span>
+                            </div>
+                            <div class="summary-row d-flex justify-content-between">
+                                <span>Shipping:</span>
+                                <span>@Model.Cart.ShippingCost.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP</span>
+                            </div>
+                            <div class="summary-row final-total d-flex justify-content-between mt-2">
+                                <strong>Total:</strong>
+                                <strong>@Model.Cart.FinalTotal.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Info -->
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h6><i class="fas fa-info-circle"></i> Payment Information</h6>
+                        <div class="alert alert-info">
+                            <small>
+                                <div class="mb-2">
+                                    <i class="fas fa-hand-holding-usd text-success"></i>
+                                    Cash on delivery is currently available
+                                </div>
+                                <div class="mb-2">
+                                    <i class="fas fa-shield-alt text-primary"></i>
+                                    Your transactions are secure
+                                </div>
+                                <div>
+                                    <i class="fas fa-undo text-warning"></i>
+                                    Returns available within 14 days
+                                </div>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Add animation to form inputs
+        document.querySelectorAll('.form-control, .form-select').forEach(input => {
+            input.addEventListener('focus', function() {
+                this.style.transform = 'translateY(-2px)';
+            });
+
+            input.addEventListener('blur', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Phone number formatting
+        const phoneInput = document.querySelector('input[type="tel"]');
+        if (phoneInput) {
+            phoneInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length >= 10) {
+                    value = value.replace(/(\d{2})(\d{3})(\d{3})(\d{4})/, '+$1 $2 $3 $4');
+                }
+                e.target.value = value;
+            });
+        }
+
+        // Form validation enhancement
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const requiredFields = this.querySelectorAll('input[required], select[required]');
+                let isValid = true;
+
+                requiredFields.forEach(field => {
+                    if (!field.value.trim()) {
+                        field.style.borderColor = '#dc3545'; // danger
+                        isValid = false;
+                    } else {
+                        field.style.borderColor = '';
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Please fill in all required fields.');
+                }
+            });
+        }
+
+        // Payment method change listener
+        const pmSelect = document.getElementById('paymentMethodSelect');
+        const submitText = document.getElementById('submitOrderText');
+        const submitIcon = document.getElementById('submitOrderIcon');
+        if (pmSelect && submitText) {
+            pmSelect.addEventListener('change', function() {
+                if (this.value === '2') { // Credit Card
+                    submitText.textContent = 'Proceed to Card Payment';
+                    submitIcon.className = 'fas fa-credit-card';
+                } else {
+                    submitText.textContent = 'Place Order';
+                    submitIcon.className = 'fas fa-check';
+                }
+            });
+        }
+
+        // Add hover effects to cards
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+    </script>
+</body>
+</html>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

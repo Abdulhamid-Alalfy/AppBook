@@ -1,0 +1,156 @@
+@model infrastructure.ViewModel.AuthorCreateVM
+
+@{
+    ViewData["Title"] = "Create author";
+}
+
+@section Styles {
+    <style>
+        .author-form-page { width: 100%; max-width: 1000px; margin: 0 auto; }
+        .author-form-heading { display: flex; align-items: center; gap: 15px; margin: 4px 0 22px; }
+        .author-form-heading-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 12px; background: #eff6ff; color: var(--admin-primary); font-size: 1.15rem; }
+        .author-form-heading h1 { margin: 0; color: var(--admin-text); font-size: 1.5rem; font-weight: 800; }
+        .author-form-heading p { margin: 5px 0 0; color: var(--admin-muted); }
+        .author-form-card { overflow: hidden; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 10px; box-shadow: var(--admin-shadow); }
+        .author-form-section { padding: 24px; }
+        .author-form-section + .author-form-section { border-top: 1px solid var(--admin-border); }
+        .author-form-section-title { display: flex; align-items: center; gap: 9px; margin: 0 0 18px; color: var(--admin-text); font-size: 1rem; font-weight: 700; }
+        .author-form-section-title i { color: var(--admin-primary); }
+        .author-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 22px; }
+        .author-form-field { min-width: 0; margin: 0; }
+        .author-form-field > label { display: block; margin: 0 0 7px; color: var(--admin-text); font-size: .83rem; font-weight: 700; }
+        .author-form-field > label .required-mark { color: var(--admin-danger); }
+        .author-form-field .form-control { width: 100%; min-height: 42px; padding: 9px 12px; }
+        .author-form-field textarea.form-control { min-height: 130px; resize: vertical; }
+        .author-form-hint { margin: 6px 0 0; color: var(--admin-muted); font-size: .76rem; }
+        .author-form-error { display: block; margin-top: 5px; font-size: .78rem; }
+        .author-form-validation:empty { display: none; }
+        .author-form-validation.validation-summary-valid { display: none !important; }
+        .author-form-wide { grid-column: 1 / -1; }
+        .author-form-alert { margin: 18px 24px 0; }
+        .author-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--admin-border); background: var(--admin-surface-muted); }
+        .author-form-actions .btn { min-height: 40px; padding: 9px 15px; font-weight: 700; }
+        .author-form-actions .btn-secondary { background: #fff !important; }
+        .author-form-spinner { display: none; width: 15px; height: 15px; margin-inline-start: 8px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: author-spin .7s linear infinite; }
+        @@keyframes author-spin { to { transform: rotate(360deg); } }
+        @@media (max-width: 767.98px) {
+            .author-form-section { padding: 19px 16px; }
+            .author-form-grid { grid-template-columns: 1fr; gap: 15px; }
+            .author-form-actions { align-items: stretch; flex-direction: column-reverse; padding: 14px 16px; }
+            .author-form-actions .btn { width: 100%; }
+            .author-form-alert { margin: 16px 16px 0; }
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <main class="author-form-page">
+        <header class="author-form-heading">
+            <div class="author-form-heading-icon" aria-hidden="true"><i class="fas fa-user-plus"></i></div>
+            <div>
+                <h1>Add an author</h1>
+                <p>Create an author profile for your book catalog.</p>
+            </div>
+        </header>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success author-form-alert" role="status"><i class="fas fa-check-circle mr-1"></i>@TempData["SuccessMessage"]</div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger author-form-alert" role="alert"><i class="fas fa-exclamation-circle mr-1"></i>@TempData["ErrorMessage"]</div>
+        }
+
+        <div class="author-form-card">
+            <form asp-action="Create" method="post" id="authorForm">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger author-form-validation" role="alert"></div>
+
+                <section class="author-form-section" aria-labelledby="author-profile-heading">
+                    <h2 class="author-form-section-title" id="author-profile-heading"><i class="fas fa-id-card"></i>Author profile</h2>
+                    <div class="author-form-grid">
+                        <div class="author-form-field">
+                            <label asp-for="Name">Author name <span class="required-mark">*</span></label>
+                            <input asp-for="Name" class="form-control" placeholder="Enter the author's full name" maxlength="255" autocomplete="off" autofocus />
+                            <span asp-validation-for="Name" class="text-danger author-form-error"></span>
+                        </div>
+                        <div class="author-form-field author-form-wide">
+                            <label asp-for="Biography">Biography</label>
+                            <textarea asp-for="Biography" class="form-control" rows="4" maxlength="1000" placeholder="Write a short biography..."></textarea>
+                            <span asp-validation-for="Biography" class="text-danger author-form-error"></span>
+                            <p class="author-form-hint"><span id="biographyCount">0</span> / 1000 characters · Optional</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="author-form-section" aria-labelledby="author-dates-heading">
+                    <h2 class="author-form-section-title" id="author-dates-heading"><i class="far fa-calendar-alt"></i>Life dates</h2>
+                    <div class="author-form-grid">
+                        <div class="author-form-field">
+                            <label asp-for="DateOfBirth">Date of birth</label>
+                            <input asp-for="DateOfBirth" class="form-control" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="DateOfBirth" class="text-danger author-form-error"></span>
+                            <p class="author-form-hint">Optional. Use the date listed by your source.</p>
+                        </div>
+                        <div class="author-form-field">
+                            <label asp-for="DateOfDeath">Date of death</label>
+                            <input asp-for="DateOfDeath" class="form-control" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                            <span asp-validation-for="DateOfDeath" class="text-danger author-form-error"></span>
+                            <p class="author-form-hint">Leave empty if the author is living or the date is unknown.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <footer class="author-form-actions">
+                    <a asp-action="Index" class="btn btn-secondary"><i class="fas fa-arrow-left mr-1"></i> Back to authors</a>
+                    <button type="submit" class="btn btn-primary" id="authorSubmit">
+                        <i class="fas fa-save mr-1"></i><span>Create author</span><span class="author-form-spinner" aria-hidden="true"></span>
+                    </button>
+                </footer>
+            </form>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        (() => {
+            const form = document.getElementById('authorForm');
+            const biography = document.getElementById('Biography');
+            const biographyCount = document.getElementById('biographyCount');
+            const birth = document.getElementById('DateOfBirth');
+            const death = document.getElementById('DateOfDeath');
+            const button = document.getElementById('authorSubmit');
+            const spinner = button.querySelector('.author-form-spinner');
+
+            const updateBiographyCount = () => biographyCount.textContent = biography.value.length;
+            biography.addEventListener('input', updateBiographyCount);
+            updateBiographyCount();
+
+            const validateDates = () => {
+                death.setCustomValidity(birth.value && death.value && death.value <= birth.value
+                    ? 'Date of death must be later than date of birth.'
+                    : '');
+            };
+            birth.addEventListener('change', validateDates);
+            death.addEventListener('change', validateDates);
+
+            form.addEventListener('submit', event => {
+                validateDates();
+                const valid = window.jQuery && jQuery.validator
+                    ? jQuery(form).valid() && form.checkValidity()
+                    : form.checkValidity() && document.getElementById('Name').value.trim().length > 0;
+                if (!valid) {
+                    event.preventDefault();
+                    form.reportValidity();
+                    return;
+                }
+                button.disabled = true;
+                button.querySelector('span').textContent = 'Saving...';
+                spinner.style.display = 'inline-block';
+            });
+        })();
+    </script>
+}

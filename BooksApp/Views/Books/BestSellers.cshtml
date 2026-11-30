@@ -1,0 +1,286 @@
+﻿@model List<infrastructure.ViewModel.BookVM>
+@{
+    ViewData["Title"] = "Best Sellers";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var activeCategories = ViewBag.Categories as List<infrastructure.ViewModel.CategoryVM>;
+}
+@section Styles {
+<style>
+    .similar-books-container {
+        --seller-ink: #20352b;
+        --seller-muted: #738078;
+        --seller-green: #17633b;
+        --seller-green-dark: #104b2c;
+        --seller-border: #e3e9e3;
+        min-height: calc(100vh - 190px);
+        padding: 30px 24px 64px;
+        background: radial-gradient(ellipse at 50% 0%, #fff 0, #f7f8f4 55%, #f0f3ef 100%);
+        color: var(--seller-ink);
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+    .similar-books-container *, .similar-books-container *::before, .similar-books-container *::after { box-sizing: border-box; }
+    .similar-books-container .container { width: 100%; max-width: 1280px; margin: 0 auto; }
+    .similar-books-container .page-header {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        overflow: hidden;
+        margin: 0 0 24px;
+        padding: 34px 38px;
+        border: 1px solid rgba(255,255,255,.13);
+        border-radius: 18px;
+        background: radial-gradient(circle at 88% 18%, rgba(225,190,116,.2), transparent 24%), linear-gradient(120deg, #103f2b, #17633b 62%, #24744a);
+        box-shadow: 0 16px 34px rgba(19,69,43,.15);
+        text-align: left;
+    }
+    .similar-books-container .page-header::after { position: absolute; right: 24%; bottom: -115px; width: 240px; height: 240px; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; content: ''; pointer-events: none; }
+    .best-sellers-heading { position: relative; z-index: 1; }
+    .best-sellers-eyebrow { display: block; margin-bottom: 7px; color: #e5ca8d; font-size: .72rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .similar-books-container .page-title { margin: 0; color: #fff; font-size: clamp(1.7rem, 3vw, 2.35rem); font-weight: 800; line-height: 1.2; }
+    .similar-books-container .page-title i { margin-inline-end: 8px; color: #edc86b; }
+    .similar-books-container .page-subtitle { margin: 9px 0 0; color: rgba(255,255,255,.78); font-size: .95rem; }
+    .best-sellers-total { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 15px; border: 1px solid rgba(255,255,255,.24); border-radius: 10px; background: rgba(255,255,255,.12); color: #fff; font-size: .86rem; font-weight: 700; white-space: nowrap; }
+    .category-filter-wrapper { margin-bottom: 25px; padding: 17px 20px; border: 1px solid var(--seller-border); border-radius: 14px; background: #fff; box-shadow: 0 6px 18px rgba(24,50,36,.045); }
+    .category-filter-header { display: flex; align-items: center; gap: 9px; margin-bottom: 12px; color: var(--seller-ink); font-size: .9rem; font-weight: 800; }
+    .category-filter-header i { color: #ba9852; }
+    .category-filter-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+    .cat-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 37px; padding: 0 13px; border: 1px solid #dce4dd; border-radius: 999px; background: #f8faf8; color: #44564a; font: inherit; font-size: .81rem; font-weight: 700; cursor: pointer; transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
+    .cat-pill:hover { transform: translateY(-1px); border-color: #b6d0bd; background: #f0f7f1; color: var(--seller-green); }
+    .cat-pill.active { border-color: var(--seller-green); background: var(--seller-green); color: #fff; box-shadow: 0 5px 12px rgba(23,99,59,.17); }
+    .cat-pill .cat-count { display: inline-grid; min-width: 21px; height: 21px; place-items: center; padding: 0 6px; border-radius: 999px; background: rgba(20,46,30,.08); font-size: .72rem; }
+    .cat-pill.active .cat-count { background: rgba(255,255,255,.2); }
+    .similar-books-container .books-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 260px)); justify-content: start; align-items: stretch; gap: 20px; margin: 0; }
+    .similar-books-container .book-card { display: flex; width: 100%; max-width: 260px; flex-direction: column; overflow: hidden; border: 1px solid var(--seller-border); border-radius: 15px; background: #fff; box-shadow: 0 5px 18px rgba(24,50,36,.06); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .similar-books-container .book-card:hover { transform: translateY(-4px); border-color: #c9dbcd; box-shadow: 0 14px 28px rgba(24,50,36,.12); }
+    .similar-books-container .book-image { position: relative; display: grid; height: 205px; flex: 0 0 205px; place-items: center; overflow: hidden; padding: 14px; background: linear-gradient(145deg, #f3f6f1, #e8eee7); }
+    .similar-books-container .book-image img, .similar-books-container .book-image-placeholder { display: grid; width: 100%; height: 100%; place-items: center; object-fit: contain; background: transparent; }
+    .similar-books-container .book-image-placeholder { color: #82958a; font-size: 2.5rem; }
+    .similar-books-container .book-content { display: flex; flex: 1; flex-direction: column; padding: 15px; }
+    .similar-books-container .book-title { display: -webkit-box; min-height: 2.7em; overflow: hidden; margin: 0 0 10px; color: var(--seller-ink); font-size: 1rem; font-weight: 800; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .similar-books-container .book-price { margin: auto 0 13px; padding-top: 5px; color: var(--seller-green-dark); font-size: 1.08rem; font-weight: 900; }
+    .similar-books-container .book-actions { display: flex; align-items: center; gap: 8px; }
+    .similar-books-container .book-actions form { display: flex; min-width: 0; margin: 0; }
+    .similar-books-container .book-actions form[style] { flex: 1; }
+    .similar-books-container .book-actions .btn { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; padding: 0 10px; border: 1px solid var(--seller-green); border-radius: 8px; background: var(--seller-green); color: #fff; font-size: .78rem; font-weight: 800; text-decoration: none; white-space: nowrap; }
+    .similar-books-container .book-actions .btn:hover { border-color: var(--seller-green-dark); background: var(--seller-green-dark); color: #fff; }
+    .similar-books-container .book-actions .btn:disabled { border-color: #d7ded9; background: #edf1ee; color: #7b8980; }
+    .similar-books-container .book-actions .btn-icon-only { flex: 0 0 38px; width: 38px; padding: 0; border-color: #d8e2da; background: #fff; color: var(--seller-green); }
+    .similar-books-container .book-actions .btn-icon-only:hover { border-color: #9fc5a9; background: #eff7f1; color: var(--seller-green-dark); }
+    .similar-books-container .stock-status { z-index: 1; top: 11px; left: 11px; padding: 5px 9px; border-radius: 999px; font-size: .68rem; font-weight: 800; }
+    .no-category-match, .similar-books-container .no-books { margin-top: 16px; padding: 52px 20px; border: 1px solid var(--seller-border); border-radius: 15px; background: #fff; text-align: center; box-shadow: 0 6px 18px rgba(24,50,36,.04); }
+    .no-category-match i, .similar-books-container .no-books i { margin-bottom: 13px; color: #9aab9f; font-size: 2.3rem; }
+    .no-category-match h4, .similar-books-container .no-books h3 { margin: 0 0 7px; color: var(--seller-ink); font-size: 1.15rem; }
+    .no-category-match p, .similar-books-container .no-books p { margin: 0; color: var(--seller-muted); font-size: .88rem; }
+    @@keyframes fadeInCard { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @@media (max-width: 680px) {
+        .similar-books-container { padding: 20px 14px 40px; }
+        .similar-books-container .page-header { align-items: flex-start; flex-direction: column; gap: 16px; padding: 25px 22px; }
+        .best-sellers-total { min-height: 38px; }
+        .category-filter-wrapper { padding: 15px; }
+        .similar-books-container .books-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .similar-books-container .book-card { max-width: none; }
+        .similar-books-container .book-image { height: 165px; flex-basis: 165px; padding: 9px; }
+        .similar-books-container .book-content { padding: 11px; }
+        .similar-books-container .book-title { font-size: .9rem; }
+        .similar-books-container .book-actions { gap: 5px; }
+        .similar-books-container .book-actions .btn { min-height: 35px; padding: 0 7px; font-size: .7rem; }
+        .similar-books-container .book-actions .btn-icon-only { flex-basis: 34px; width: 34px; }
+    }
+    @@media (max-width: 360px) { .similar-books-container .books-grid { grid-template-columns: 1fr; } .similar-books-container .book-card { max-width: 280px; } }
+</style>
+}
+
+<div class="similar-books-container">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="best-sellers-heading">
+                <span class="best-sellers-eyebrow">BookVerse · Reader favorites</span>
+                <h1 class="page-title"><i class="fas fa-fire"></i>Best Sellers</h1>
+                <p class="page-subtitle">Discover the books readers are choosing and enjoying.</p>
+            </div>
+            @if (Model != null)
+            {
+                <span class="best-sellers-total"><i class="fas fa-book-open"></i>@Model.Count books</span>
+            }
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <!-- Category Filter Bar -->
+            <div class="category-filter-wrapper">
+                <div class="category-filter-header">
+                    <i class="fas fa-filter"></i>
+                    <span>Categories / التصنيفات:</span>
+                </div>
+                <div class="category-filter-pills" id="categoryFilterBar">
+                    <button type="button" class="cat-pill active" data-cat-id="all">
+                        <i class="fas fa-th-large"></i>
+                        <span>All</span>
+                        <span class="cat-count">@Model.Count</span>
+                    </button>
+                    @if (activeCategories != null)
+                    {
+                        foreach (var cat in activeCategories)
+                        {
+                            var countInView = Model.Count(b => b.CategoryId == cat.Id);
+                            <button type="button" class="cat-pill" data-cat-id="@cat.Id">
+                                <span>@cat.Name</span>
+                                <span class="cat-count">@countInView</span>
+                            </button>
+                        }
+                    }
+                </div>
+            </div>
+
+            <!-- Books Grid -->
+            <div class="books-grid" id="booksGrid">
+                @foreach (var book in Model)
+                {
+                    <div class="book-card" data-category-id="@book.CategoryId" data-category-name="@book.CategoryName">
+                        <div class="book-image">
+                            @if (!string.IsNullOrEmpty(book.Image))
+                            {
+                                <img src="@book.Image" alt="@book.Title" loading="lazy"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                                <div class="book-image-placeholder" style="display: none;">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="book-image-placeholder">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                            }
+
+                            <div class="stock-status @(book.StockQuantity == 0 ? "out-of-stock" : book.StockQuantity <= 5 ? "low-stock" : "in-stock")">
+                                @if (book.StockQuantity == 0)
+                                {
+                                    <text>Out of stock</text>
+                                }
+                                else if (book.StockQuantity <= 5)
+                                {
+                                    <text>Low stock</text>
+                                }
+                                else
+                                {
+                                    <text>Available</text>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="book-content">
+                            <h3 class="book-title">@book.Title</h3>
+
+                            <div class="book-price">
+                                @book.Price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP
+                            </div>
+
+                            <div class="book-actions">
+                                @if (book.StockQuantity > 0)
+                                {
+                                    <form asp-controller="Cart" asp-action="AddToCart" method="post" style="flex: 1;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="BookId" value="@book.Id" />
+                                        <input type="hidden" name="Quantity" value="1" />
+                                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                            <i class="fas fa-shopping-cart"></i>
+                                            Add to Cart
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-primary" disabled style="flex: 1;">
+                                        <i class="fas fa-shopping-cart"></i>
+                                        Out of stock
+                                    </button>
+                                }
+
+                                <form asp-action="AddToFavorite" asp-controller="Favorites" asp-route-bookId="@book.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-icon-only btn-outline" title="Add to Favorites">
+                                        <i class="far fa-heart"></i>
+                                    </button>
+                                </form>
+
+                                <a asp-action="BookDetails" asp-controller="Books" asp-route-id="@book.Id"
+                                   class="btn btn-icon-only btn-outline" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- No Category Match Message -->
+            <div class="no-category-match" id="noCategoryMatchMessage" style="display: none;">
+                <i class="fas fa-folder-open"></i>
+                <h4>No books in this category</h4>
+                <p class="text-muted">There are no books matching the selected category in this section.</p>
+                <button type="button" class="btn btn-primary mt-2" onclick="resetCategoryFilter()">
+                    <i class="fas fa-th-large me-1"></i> Show All Books
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="no-books">
+                <i class="fas fa-books"></i>
+                <h3>No Books Found</h3>
+                <p>We couldn't find any books at this time.</p>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const filterPills = document.querySelectorAll('.cat-pill');
+            const bookCards = document.querySelectorAll('.books-grid .book-card');
+            const noMatchMsg = document.getElementById('noCategoryMatchMessage');
+            const booksGrid = document.getElementById('booksGrid');
+
+            filterPills.forEach(pill => {
+                pill.addEventListener('click', function() {
+                    filterPills.forEach(p => p.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const selectedId = this.getAttribute('data-cat-id');
+                    let visibleCount = 0;
+
+                    bookCards.forEach(card => {
+                        const cardCatId = card.getAttribute('data-category-id');
+                        if (selectedId === 'all' || cardCatId === selectedId) {
+                            card.style.display = 'block';
+                            card.style.animation = 'fadeInCard 0.25s ease';
+                            visibleCount++;
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+
+                    if (noMatchMsg) {
+                        if (visibleCount === 0) {
+                            noMatchMsg.style.display = 'block';
+                            if (booksGrid) booksGrid.style.display = 'none';
+                        } else {
+                            noMatchMsg.style.display = 'none';
+                            if (booksGrid) booksGrid.style.display = 'grid';
+                        }
+                    }
+                });
+            });
+        });
+
+        function resetCategoryFilter() {
+            const allPill = document.querySelector('.cat-pill[data-cat-id="all"]');
+            if (allPill) allPill.click();
+        }
+    </script>
+}

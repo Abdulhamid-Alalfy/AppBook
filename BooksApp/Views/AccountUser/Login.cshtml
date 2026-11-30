@@ -1,0 +1,136 @@
+@model infrastructure.ViewModel.LoginVM
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = null;
+}
+<html>
+    <head>
+      <link href="~/Web/css/Login.css" rel="stylesheet" />
+    </head>
+<body>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-4">
+                <h1>Login</h1>
+                <h4>LoginModel</h4>
+                <hr />
+
+                <form asp-action="Login" asp-route-returnUrl="@Context.Request.Query["returnUrl"]" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Query["returnUrl"]" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                    <div class="form-group">
+                        <label asp-for="Email" class="control-label"></label>
+                        <input asp-for="Email" class="form-control" placeholder="Enter your email address" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Password" class="control-label"></label>
+                        <input asp-for="Password" class="form-control" placeholder="Enter your password" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group form-check">
+                        <input class="form-check-input" asp-for="RememberMe" />
+                        <label class="form-check-label">
+                            @Html.DisplayNameFor(model => model.RememberMe)
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <input type="submit" value="Login" class="btn btn-primary" id="loginBtn" />
+                    </div>
+                </form>
+
+                <div class="register-prompt">
+                    <p>Don't have an account? <a asp-controller="AccountUser" asp-action="Register" class="register-link">Register here</a></p>
+                </div>
+
+                <div class="back-link" style="text-align: center; margin-top: 10px;">
+                    <a asp-action="Index" asp-controller="Books">Back to Home</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.querySelector('form');
+            const submitBtn = document.getElementById('loginBtn');
+            const inputs = document.querySelectorAll('.form-control');
+
+            // Add interactive effects to inputs
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    if (this.value.trim()) {
+                        this.classList.add('has-value');
+                    } else {
+                        this.classList.remove('has-value');
+                    }
+                });
+
+                input.addEventListener('focus', function() {
+                    this.closest('.form-group').classList.add('focused');
+                });
+
+                input.addEventListener('blur', function() {
+                    this.closest('.form-group').classList.remove('focused');
+                });
+            });
+
+            // Form submission with loading animation
+            form.addEventListener('submit', function(e) {
+                if (form.checkValidity()) {
+                    submitBtn.classList.add('btn-loading');
+                    submitBtn.value = 'Logging in...';
+                    submitBtn.disabled = true;
+
+                    // Add success animation to form container
+                    document.querySelector('.col-md-4').classList.add('success-animation');
+                }
+            });
+
+            // Validation enhancement
+            const validationElements = document.querySelectorAll('[data-valmsg-for]');
+            validationElements.forEach(element => {
+                const observer = new MutationObserver(function(mutations) {
+                    mutations.forEach(function(mutation) {
+                        if (mutation.type === 'childList' || mutation.type === 'characterData') {
+                            if (element.textContent.trim()) {
+                                element.style.display = 'block';
+                                element.parentElement.classList.add('has-error');
+                            } else {
+                                element.style.display = 'none';
+                                element.parentElement.classList.remove('has-error');
+                            }
+                        }
+                    });
+                });
+
+                observer.observe(element, {
+                    childList: true,
+                    characterData: true,
+                    subtree: true
+                });
+            });
+
+            // Checkbox animation
+            const checkbox = document.querySelector('.form-check-input');
+            if (checkbox) {
+                checkbox.addEventListener('change', function() {
+                    if (this.checked) {
+                        this.style.transform = 'scale(1.2)';
+                        setTimeout(() => {
+                            this.style.transform = 'scale(1.1)';
+                        }, 150);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,684 @@
+@model infrastructure.ViewModel.BookListVM
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "Books Collection";
+}
+
+@section Styles{
+    <style>
+        /* DevExpress Book List Instant Override */
+        body {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            font-family: 'Cairo', sans-serif !important;
+        }
+        .modern-container {
+            max-width: 1350px !important;
+            margin: 20px auto !important;
+            padding: 0 15px !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+        .dx-card-wrapper {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 10px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
+            overflow: hidden;
+        }
+        .modern-header {
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            padding: 16px 20px !important;
+            background: #ffffff !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            color: #0f172a !important;
+            margin-bottom: 0 !important;
+            border-radius: 0 !important;
+        }
+        .modern-header h2 {
+            font-size: 1.2rem !important;
+            font-weight: 700 !important;
+            color: #1e293b !important;
+            margin: 0 !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: none !important;
+        }
+        .modern-header h2::before { display: none !important; }
+        .modern-header h2 i { color: #3f7655 !important; }
+        .modern-add-btn {
+            background: #216443 !important;
+            border: 1px solid #216443 !important;
+            color: #ffffff !important;
+            font-size: 0.88rem !important;
+            font-weight: 600 !important;
+            padding: 8px 16px !important;
+            border-radius: 6px !important;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .modern-add-btn:hover {
+            background: #174c32 !important;
+            border-color: #174c32 !important;
+            color: #ffffff !important;
+        }
+        .modern-add-btn::before { display: none !important; }
+        .filters-section {
+            background: #fafbfc !important;
+            padding: 18px 22px 16px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            margin-bottom: 0 !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+        }
+        .filters-topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .filters-topline h3 {
+            margin: 0 0 3px;
+            color: #1e293b;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+        .filters-topline p {
+            margin: 0;
+            color: #64748b;
+            font-size: .82rem;
+        }
+        .catalog-count {
+            flex: 0 0 auto;
+            padding: 7px 11px;
+            border: 1px solid #dbe5df;
+            border-radius: 999px;
+            background: #f0f7f2;
+            color: #216443;
+            font-size: .78rem;
+            font-weight: 700;
+        }
+        .filters-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            align-items: end;
+            gap: 13px 15px !important;
+        }
+        .filter-group { min-width: 0; margin: 0; }
+        .filter-label { display: block; line-height: 1.2; }
+        .modern-form-control,
+        .modern-form-select { width: 100%; min-width: 0; height: 40px; }
+        .filter-group > div { display: flex !important; gap: 7px !important; }
+        .filter-group > div .modern-form-select:first-child { flex: 1 1 auto; }
+        .filter-group > div .modern-form-select:last-child { flex: 0 0 112px; }
+        .filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        .filter-actions > div {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto !important;
+        }
+        .filter-actions .filter-label { white-space: nowrap; }
+        .filter-label {
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            color: #64748b !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.4px !important;
+            margin-bottom: 5px !important;
+        }
+        .modern-form-control, .modern-form-select {
+            padding: 7px 12px !important;
+            font-size: 0.88rem !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 6px !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+        }
+        .modern-form-control:focus, .modern-form-select:focus {
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37,99,235,0.12) !important;
+            outline: none !important;
+        }
+        .modern-btn {
+            font-size: 0.85rem !important;
+            font-weight: 600 !important;
+            padding: 7px 16px !important;
+            border-radius: 6px !important;
+            border: 1px solid transparent !important;
+        }
+        .modern-btn-primary {
+            background: #1e293b !important;
+            color: #ffffff !important;
+        }
+        .modern-btn-primary:hover {
+            background: #0f172a !important;
+        }
+        .modern-btn-secondary {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #334155 !important;
+        }
+        .modern-btn-secondary:hover {
+            background: #f1f5f9 !important;
+        }
+        .books-responsive-table {
+            background: #ffffff !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            overflow-x: auto;
+        }
+        .modern-table {
+            width: 100%;
+            border-collapse: collapse !important;
+            margin: 0 !important;
+        }
+        .modern-table thead th {
+            background: #f1f5f9 !important;
+            color: #334155 !important;
+            font-weight: 600 !important;
+            font-size: 0.82rem !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            padding: 11px 16px !important;
+            border-bottom: 2px solid #cbd5e1 !important;
+            border-top: none !important;
+            text-shadow: none !important;
+        }
+        .modern-table tbody td {
+            padding: 11px 16px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            color: #1e293b !important;
+            font-size: 0.88rem !important;
+            vertical-align: middle !important;
+        }
+        .modern-table tbody tr:hover {
+            background: #f8fafc !important;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        .book-thumbnail {
+            width: 42px !important;
+            height: 56px !important;
+            object-fit: cover !important;
+            border-radius: 4px !important;
+            border: 1px solid #cbd5e1 !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08) !important;
+        }
+        .no-book-image {
+            width: 42px !important;
+            height: 56px !important;
+            background: #f1f5f9 !important;
+            border: 1px dashed #cbd5e1 !important;
+            border-radius: 4px !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+        .status-badge {
+            padding: 3px 9px !important;
+            border-radius: 4px !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+        }
+        .status-active {
+            background: #f0fdf4 !important;
+            color: #166534 !important;
+            border: 1px solid #bbf7d0 !important;
+        }
+        .status-inactive {
+            background: #fef2f2 !important;
+            color: #991b1b !important;
+            border: 1px solid #fecaca !important;
+        }
+        .btn-warning {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #334155 !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            padding: 5px 12px !important;
+            border-radius: 5px !important;
+            box-shadow: none !important;
+            text-decoration: none !important;
+        }
+        .btn-warning:hover {
+            background: #eff6ff !important;
+            border-color: #93c5fd !important;
+            color: #2563eb !important;
+        }
+        .btn-danger {
+            background: #fef2f2 !important;
+            border: 1px solid #fecaca !important;
+            color: #dc2626 !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            padding: 5px 12px !important;
+            border-radius: 5px !important;
+            box-shadow: none !important;
+            cursor: pointer;
+        }
+        .btn-danger:hover {
+            background: #fee2e2 !important;
+            color: #b91c1c !important;
+        }
+        .modern-pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 14px 20px !important;
+            background: #fafafa !important;
+            border-top: 1px solid #e2e8f0 !important;
+            gap: 4px;
+        }
+        .modern-page-btn {
+            border: 1px solid #cbd5e1 !important;
+            background: #ffffff !important;
+            color: #1e293b !important;
+            font-size: 0.85rem !important;
+            padding: 5px 11px !important;
+            border-radius: 5px !important;
+            text-decoration: none !important;
+        }
+        .modern-page-btn.active {
+            background: #1e293b !important;
+            border-color: #1e293b !important;
+            color: #ffffff !important;
+        }
+        .modern-page-btn:hover:not(.disabled) {
+            background: #f1f5f9 !important;
+        }
+        @@media (max-width: 1100px) {
+            .filters-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+        }
+        @@media (max-width: 760px) {
+            .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+            .modern-container { margin-top: 12px !important; }
+            .modern-header { gap: 12px; flex-wrap: wrap; }
+        }
+        @@media (max-width: 480px) {
+            .filters-section { padding: 15px !important; }
+            .filters-grid { grid-template-columns: 1fr !important; }
+            .filter-actions > div { width: 100%; margin: 7px 0 0 !important; }
+            .filters-topline { align-items: flex-start; }
+        }
+    </style>
+}
+
+<div class="modern-container">
+    <div class="dx-card-wrapper">
+        <!-- Header -->
+        <div class="modern-header">
+            <h2>
+                <i class="fas fa-book-open text-muted"></i>
+                إدارة الكتب / Books Collection
+            </h2>
+            <a asp-action="Create" class="modern-add-btn">
+                <i class="fas fa-plus"></i>
+                إضافة كتاب جديد / Add New Book
+            </a>
+        </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+        <form method="get" asp-action="Index">
+            <div class="filters-topline">
+                <div>
+                    <h3>Find a book</h3>
+                    <p>Search and narrow down your catalog.</p>
+                </div>
+                <span class="catalog-count">@Model.TotalCount books</span>
+            </div>
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Search</label>
+                    <input type="search" name="SearchTerm" value="@Model.SearchTerm" class="modern-form-control" placeholder="Search by title, ISBN, or publisher..." />
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Category</label>
+                    <select name="CategoryId" class="modern-form-select">
+                        <option value="">All Categories</option>
+                        @if (ViewBag.Categories != null)
+                        {
+                            foreach (var c in (IEnumerable<SelectListItem>)ViewBag.Categories)
+                            {
+                                var isSelected = Model.CategoryId.HasValue && Model.CategoryId.Value.ToString() == c.Value;
+                                <option value="@c.Value" selected="@isSelected">@c.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Publisher</label>
+                    <select name="PublisherId" class="modern-form-select">
+                        <option value="">All Publishers</option>
+                        @if (ViewBag.Publishers != null)
+                        {
+                            foreach (var p in (IEnumerable<SelectListItem>)ViewBag.Publishers)
+                            {
+                                var isSelected = Model.PublisherId.HasValue && Model.PublisherId.Value.ToString() == p.Value;
+                                <option value="@p.Value" selected="@isSelected">@p.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Author</label>
+                    <select name="AuthorId" class="modern-form-select">
+                        <option value="">All Authors</option>
+                        @if (ViewBag.Authors != null)
+                        {
+                            foreach (var a in (IEnumerable<SelectListItem>)ViewBag.Authors)
+                            {
+                                var isSelected = Model.AuthorId.HasValue && Model.AuthorId.Value.ToString() == a.Value;
+                                <option value="@a.Value" selected="@isSelected">@a.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Min Price</label>
+                    <input type="number" name="MinPrice" value="@(Model.MinPrice.HasValue? Model.MinPrice.ToString() : "")" min="0" step="0.01" class="modern-form-control" placeholder="0.00" />
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Max Price</label>
+                    <input type="number" name="MaxPrice" value="@(Model.MaxPrice.HasValue? Model.MaxPrice.ToString() : "")" min="0" step="0.01" class="modern-form-control" placeholder="999.99" />
+                </div>
+
+                <div class="filter-group">
+                    <label class="filter-label">Sort By</label>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <select name="SortBy" class="modern-form-select">
+                            <option value="title" selected="@(Model.SortBy == "title")">Title</option>
+                            <option value="price" selected="@(Model.SortBy == "price")">Price</option>
+                            <option value="publicationDate" selected="@(Model.SortBy == "publicationDate")">Publication Date</option>
+                            <option value="createdAt" selected="@(Model.SortBy == "createdAt")">Date Added</option>
+                        </select>
+                        <select name="SortOrder" class="modern-form-select" style="width:110px;">
+                            <option value="asc" selected="@(Model.SortOrder == "asc")">Ascending</option>
+                            <option value="desc" selected="@(Model.SortOrder == "desc")">Descending</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-actions">
+                <button type="submit" class="modern-btn modern-btn-primary">Apply Filters</button>
+                <a asp-action="Index" class="modern-btn modern-btn-secondary">Reset</a>
+
+                <div style="margin-left: 1rem;">
+                    <label class="filter-label" style="margin-right: 0.5rem; margin-bottom: 0;">Items per page:</label>
+                    <select name="PageSize" class="modern-form-select" style="width: 100px; display: inline-block;">
+                        <option value="6" selected="@(Model.PageSize == 6)">6</option>
+                        <option value="12" selected="@(Model.PageSize == 12)">12</option>
+                        <option value="24" selected="@(Model.PageSize == 24)">24</option>
+                    </select>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Featured Books Section -->
+    @if (Model.FeaturedBooks != null && Model.FeaturedBooks.Any())
+    {
+        <div class="featured-section">
+            <h3 class="featured-title">Featured Books</h3>
+            <div class="featured-books">
+                @foreach (var f in Model.FeaturedBooks)
+                {
+                    <div class="featured-book">
+                        <div class="featured-book-image">
+                            @if (!string.IsNullOrEmpty(f.Image))
+                            {
+                                <img src="@f.Image" alt="@f.Title" />
+                            }
+                            else
+                            {
+                                <div class="no-image">📚</div>
+                            }
+                        </div>
+                        <div class="featured-book-info">
+                            <div class="featured-book-title">@f.Title</div>
+                            <div class="featured-book-publisher">@f.PublisherName</div>
+                            <a asp-action="Details" asp-route-id="@f.Id" class="modern-btn modern-btn-outline-primary modern-btn-sm">View Details</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <!-- Books Table -->
+    <div class="books-responsive-table">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th style="width:80px;">Image</th>
+                    <th>Title</th>
+                    <th>ISBN</th>
+                    <th style="width:110px;">Price</th>
+                    <th style="width:90px;">Stock</th>
+                    <th>Category</th>
+                    <th>Publisher</th>
+                    <th style="width:80px;">Status</th>
+                    <th style="width:220px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Books == null || !Model.Books.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="no-results">
+                            No books found matching your criteria.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var book in Model.Books)
+                    {
+                        <tr>
+                            <td class="book-image-cell">
+                                @if (!string.IsNullOrEmpty(book.Image))
+                                {
+                                    <img src="@book.Image" alt="@book.Title" class="book-thumbnail" />
+                                }
+                                else
+                                {
+                                    <div class="no-book-image">
+                                        📖
+                                    </div>
+                                }
+                            </td>
+                            <td><strong>@book.Title</strong></td>
+                            <td>@book.ISBN</td>
+                            <td><strong>@book.Price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP</strong></td>
+                            <td>@book.StockQuantity</td>
+                            <td>@book.CategoryName</td>
+                            <td>@book.PublisherName</td>
+                            <td>
+                                @if (book.IsActive)
+                                {
+                                    <span class="status-badge status-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-inactive">Inactive</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a asp-controller="Book" asp-action="Edit" asp-route-id="@book.Id"
+                                       class="btn btn-sm btn-warning me-2">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </a>
+
+                                    <form asp-controller="Book" asp-action="Delete" asp-route-id="@book.Id"
+                                          method="post" onsubmit="return confirm('Are you sure you want to delete this book?');"
+                                          style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    @if (Model.TotalPages > 1)
+    {
+        <nav aria-label="Page navigation" class="modern-pagination">
+            <a class="modern-page-btn @(Model.HasPreviousPage ? "" : "disabled")"
+               asp-action="Index"
+               asp-route-PageNumber="1"
+               asp-route-PageSize="@Model.PageSize"
+               asp-route-SearchTerm="@Model.SearchTerm"
+               asp-route-CategoryId="@(Model.CategoryId?.ToString() ?? "")"
+               asp-route-PublisherId="@(Model.PublisherId?.ToString() ?? "")"
+               asp-route-AuthorId="@(Model.AuthorId?.ToString() ?? "")"
+               asp-route-MinPrice="@(Model.MinPrice?.ToString() ?? "")"
+               asp-route-MaxPrice="@(Model.MaxPrice?.ToString() ?? "")"
+               asp-route-SortBy="@Model.SortBy"
+               asp-route-SortOrder="@Model.SortOrder">⏮️ First</a>
+
+            <a class="modern-page-btn @(Model.HasPreviousPage ? "" : "disabled")"
+               asp-action="Index"
+               asp-route-PageNumber="@(Math.Max(1, Model.PageNumber - 1))"
+               asp-route-PageSize="@Model.PageSize"
+               asp-route-SearchTerm="@Model.SearchTerm"
+               asp-route-CategoryId="@(Model.CategoryId?.ToString() ?? "")"
+               asp-route-PublisherId="@(Model.PublisherId?.ToString() ?? "")"
+               asp-route-AuthorId="@(Model.AuthorId?.ToString() ?? "")"
+               asp-route-MinPrice="@(Model.MinPrice?.ToString() ?? "")"
+               asp-route-MaxPrice="@(Model.MaxPrice?.ToString() ?? "")"
+               asp-route-SortBy="@Model.SortBy"
+               asp-route-SortOrder="@Model.SortOrder">⬅️ Previous</a>
+
+            @foreach (var p in Model.GetPageNumbers())
+            {
+                <a class="modern-page-btn @(p == Model.PageNumber ? "active" : "")"
+                   asp-action="Index"
+                   asp-route-PageNumber="@p"
+                   asp-route-PageSize="@Model.PageSize"
+                   asp-route-SearchTerm="@Model.SearchTerm"
+                   asp-route-CategoryId="@(Model.CategoryId?.ToString() ?? "")"
+                   asp-route-PublisherId="@(Model.PublisherId?.ToString() ?? "")"
+                   asp-route-AuthorId="@(Model.AuthorId?.ToString() ?? "")"
+                   asp-route-MinPrice="@(Model.MinPrice?.ToString() ?? "")"
+                   asp-route-MaxPrice="@(Model.MaxPrice?.ToString() ?? "")"
+                   asp-route-SortBy="@Model.SortBy"
+                   asp-route-SortOrder="@Model.SortOrder">@p</a>
+            }
+
+            <a class="modern-page-btn @(Model.HasNextPage ? "" : "disabled")"
+               asp-action="Index"
+               asp-route-PageNumber="@(Math.Min(Model.TotalPages, Model.PageNumber + 1))"
+               asp-route-PageSize="@Model.PageSize"
+               asp-route-SearchTerm="@Model.SearchTerm"
+               asp-route-CategoryId="@(Model.CategoryId?.ToString() ?? "")"
+               asp-route-PublisherId="@(Model.PublisherId?.ToString() ?? "")"
+               asp-route-AuthorId="@(Model.AuthorId?.ToString() ?? "")"
+               asp-route-MinPrice="@(Model.MinPrice?.ToString() ?? "")"
+               asp-route-MaxPrice="@(Model.MaxPrice?.ToString() ?? "")"
+               asp-route-SortBy="@Model.SortBy"
+               asp-route-SortOrder="@Model.SortOrder">Next ➡️</a>
+
+            <a class="modern-page-btn @(Model.HasNextPage ? "" : "disabled")"
+               asp-action="Index"
+               asp-route-PageNumber="@Model.TotalPages"
+               asp-route-PageSize="@Model.PageSize"
+               asp-route-SearchTerm="@Model.SearchTerm"
+               asp-route-CategoryId="@(Model.CategoryId?.ToString() ?? "")"
+               asp-route-PublisherId="@(Model.PublisherId?.ToString() ?? "")"
+               asp-route-AuthorId="@(Model.AuthorId?.ToString() ?? "")"
+               asp-route-MinPrice="@(Model.MinPrice?.ToString() ?? "")"
+               asp-route-MaxPrice="@(Model.MaxPrice?.ToString() ?? "")"
+               asp-route-SortBy="@Model.SortBy"
+               asp-route-SortOrder="@Model.SortOrder">Last ⏭️</a>
+        </nav>
+    }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Enhanced functionality for the modern design
+        (function () {
+            // Auto-submit page size changes
+            document.querySelectorAll('select[name="PageSize"]').forEach(function (el) {
+                el.addEventListener('change', function () {
+                    el.closest('form')?.submit();
+                });
+            });
+
+            // Add loading state for form submissions
+            document.querySelector('form').addEventListener('submit', function() {
+                const submitBtn = this.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.innerHTML = '⏳ Filtering...';
+                    submitBtn.disabled = true;
+                }
+            });
+
+            // Smooth animations for table rows
+            document.addEventListener('DOMContentLoaded', function() {
+                const rows = document.querySelectorAll('.modern-table tbody tr');
+                rows.forEach((row, index) => {
+                    row.style.opacity = '0';
+                    row.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        row.style.transition = 'all 0.4s ease';
+                        row.style.opacity = '1';
+                        row.style.transform = 'translateY(0)';
+                    }, index * 100);
+                });
+            });
+
+            // Enhanced hover effects
+            document.querySelectorAll('.modern-table tbody tr').forEach(row => {
+                row.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.01)';
+                    this.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+                });
+
+                row.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                    this.style.boxShadow = 'none';
+                });
+            });
+
+            // Featured books scroll functionality
+            const featuredContainer = document.querySelector('.featured-books');
+            if (featuredContainer) {
+                featuredContainer.addEventListener('wheel', function(e) {
+                    e.preventDefault();
+                    this.scrollLeft += e.deltaY;
+                });
+            }
+        })();
+    </script>
+}

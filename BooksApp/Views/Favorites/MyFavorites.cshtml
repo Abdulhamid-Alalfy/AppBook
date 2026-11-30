@@ -1,0 +1,619 @@
+@model List<Domin.Models.UserFavorite>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "My Favorites";
+    var favorites = Model ?? new List<Domin.Models.UserFavorite>();
+    var savedCount = favorites.Count(f => f.Book != null);
+}
+
+@section Styles {
+    <style>
+        .favorites-page {
+            --fav-green: #17633d;
+            --fav-green-dark: #104b2e;
+            --fav-ink: #202b25;
+            --fav-muted: #68756d;
+            --fav-line: #e5e9e4;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 34px 28px 64px;
+            color: var(--fav-ink);
+        }
+
+        .favorites-hero {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+            overflow: hidden;
+            padding: 32px 36px;
+            margin-bottom: 30px;
+            border: 1px solid #e6e9e3;
+            border-radius: 18px;
+            background: linear-gradient(110deg, #fff 0%, #fff 65%, #f2f7f0 100%);
+            box-shadow: 0 8px 28px rgba(33, 54, 40, .055);
+        }
+
+        .favorites-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0 auto 0 0;
+            width: 5px;
+            background: var(--fav-green);
+        }
+
+        .favorites-kicker {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 8px;
+            color: var(--fav-green);
+            font-size: .76rem;
+            font-weight: 800;
+            letter-spacing: .11em;
+            text-transform: uppercase;
+        }
+
+        .favorites-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin: 0;
+            color: #17241c;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: clamp(1.8rem, 3vw, 2.35rem);
+            font-weight: 700;
+            line-height: 1.15;
+        }
+
+        .favorites-heading-icon {
+            display: inline-flex;
+            flex: 0 0 48px;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            border: 1px solid #f4d8d7;
+            border-radius: 14px;
+            background: #fff3f1;
+            color: #c44f49;
+            font-family: Arial, sans-serif;
+            font-size: 1.15rem;
+        }
+
+        .favorites-description {
+            margin: 12px 0 0 62px;
+            color: var(--fav-muted);
+            font-size: .96rem;
+            line-height: 1.6;
+        }
+
+        .favorites-hero-actions {
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .favorites-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 15px;
+            border: 1px solid #d7e8db;
+            border-radius: 999px;
+            background: #f0f8f1;
+            color: var(--fav-green);
+            font-size: .87rem;
+            font-weight: 750;
+            white-space: nowrap;
+        }
+
+        .favorites-browse,
+        .favorites-empty-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 44px;
+            padding: 0 17px;
+            border: 1px solid #ccd8ce;
+            border-radius: 10px;
+            background: #fff;
+            color: #26382c;
+            font-size: .9rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease;
+        }
+
+        .favorites-browse:hover,
+        .favorites-empty-link:hover {
+            transform: translateY(-1px);
+            border-color: var(--fav-green);
+            background: #f4f8f3;
+            color: var(--fav-green-dark);
+            text-decoration: none;
+        }
+
+        .favorites-alert {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 14px 17px;
+            margin: 0 0 22px;
+            border: 1px solid;
+            border-radius: 11px;
+            font-size: .92rem;
+            font-weight: 600;
+        }
+
+        .favorites-alert.success { border-color: #cde7d5; background: #f1faf3; color: #17633d; }
+        .favorites-alert.error { border-color: #f0d1ce; background: #fff5f4; color: #a53f39; }
+
+        .favorites-section-heading {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 0 0 15px;
+        }
+
+        .favorites-section-heading h2 {
+            margin: 0;
+            color: #26372c;
+            font-size: 1.12rem;
+            font-weight: 750;
+        }
+
+        .favorites-section-heading span { color: #79837c; font-size: .84rem; }
+
+        .favorites-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .favorite-card {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid var(--fav-line);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 5px 18px rgba(32, 49, 37, .045);
+            transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+        }
+
+        .favorite-card:hover {
+            transform: translateY(-3px);
+            border-color: #cad9cc;
+            box-shadow: 0 13px 28px rgba(32, 49, 37, .10);
+        }
+
+        .favorite-cover-stage {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 248px;
+            padding: 22px 18px;
+            overflow: hidden;
+            background: radial-gradient(ellipse at 50% 35%, #fff 0%, #f5f4ef 72%, #eeece5 100%);
+        }
+
+        .favorite-cover-stage::after {
+            position: absolute;
+            right: 20%;
+            bottom: 15px;
+            left: 20%;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(39, 42, 34, .12);
+            content: "";
+            filter: blur(9px);
+        }
+
+        .favorite-cover {
+            position: relative;
+            z-index: 1;
+            display: block;
+            width: auto;
+            max-width: 76%;
+            height: 208px;
+            object-fit: contain;
+            filter: drop-shadow(5px 8px 7px rgba(34, 37, 30, .19));
+            transition: transform .25s ease;
+        }
+
+        .favorite-card:hover .favorite-cover { transform: translateY(-2px) rotate(-1deg); }
+
+        .favorite-cover-placeholder {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            width: 132px;
+            height: 188px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: 1px solid rgba(255,255,255,.34);
+            border-radius: 4px 9px 9px 4px;
+            background: linear-gradient(145deg, #285e43, #143d2a);
+            box-shadow: 5px 8px 12px rgba(34, 37, 30, .2), inset 5px 0 rgba(255,255,255,.11);
+            color: #f7f2df;
+            text-align: center;
+        }
+
+        .favorite-cover-placeholder i { font-size: 2rem; }
+        .favorite-cover-placeholder span { max-width: 100px; font-family: Georgia, serif; font-size: .8rem; line-height: 1.35; }
+
+        .favorite-stock {
+            position: absolute;
+            z-index: 2;
+            top: 13px;
+            left: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 9px;
+            border: 1px solid rgba(255,255,255,.85);
+            border-radius: 999px;
+            background: rgba(255,255,255,.93);
+            color: #277043;
+            font-size: .68rem;
+            font-weight: 800;
+            letter-spacing: .035em;
+            text-transform: uppercase;
+        }
+
+        .favorite-stock.unavailable { color: #70766f; }
+
+        .favorite-remove {
+            position: absolute;
+            z-index: 3;
+            top: 11px;
+            right: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 35px;
+            height: 35px;
+            border: 1px solid rgba(225, 226, 218, .9);
+            border-radius: 50%;
+            background: rgba(255,255,255,.94);
+            color: #8b5b57;
+            font-size: .85rem;
+            text-decoration: none;
+            transition: background .18s ease, color .18s ease, transform .18s ease;
+        }
+
+        .favorite-remove:hover { transform: scale(1.05); background: #b9423d; color: #fff; text-decoration: none; }
+        .favorite-remove-form { margin: 0; }
+
+        .favorite-category {
+            position: absolute;
+            z-index: 2;
+            bottom: 12px;
+            left: 13px;
+            max-width: calc(100% - 26px);
+            overflow: hidden;
+            padding: 5px 9px;
+            border: 1px solid rgba(224, 228, 218, .9);
+            border-radius: 6px;
+            background: rgba(255,255,255,.9);
+            color: #4e5c51;
+            font-size: .7rem;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .favorite-card-body { display: flex; flex: 1; flex-direction: column; padding: 16px 17px 17px; }
+        .favorite-title {
+            display: -webkit-box;
+            min-height: 2.75em;
+            margin: 0 0 7px;
+            overflow: hidden;
+            color: #202d24;
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.08rem;
+            font-weight: 700;
+            line-height: 1.38;
+            text-decoration: none;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+        }
+
+        .favorite-title:hover { color: var(--fav-green); text-decoration: none; }
+        .favorite-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0; margin-top: auto; border-top: 1px solid #edf0eb; }
+        .favorite-price { color: var(--fav-green); font-size: 1.17rem; font-weight: 800; white-space: nowrap; }
+        .favorite-actions { display: grid; grid-template-columns: minmax(0, 1fr) 42px; gap: 8px; }
+
+        .favorite-add-cart, .favorite-details {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 41px;
+            border: 1px solid var(--fav-green);
+            border-radius: 8px;
+            font-size: .82rem;
+            font-weight: 750;
+            text-decoration: none;
+            transition: background .18s ease, color .18s ease, border-color .18s ease;
+        }
+
+        .favorite-add-cart { gap: 8px; background: var(--fav-green); color: #fff; cursor: pointer; }
+        .favorite-add-cart:hover { border-color: var(--fav-green-dark); background: var(--fav-green-dark); color: #fff; }
+        .favorite-add-cart:disabled { border-color: #d9ded9; background: #edf0ed; color: #858e87; cursor: not-allowed; }
+        .favorite-details { border-color: #d9e0d9; background: #fff; color: #46564a; }
+        .favorite-details:hover { border-color: var(--fav-green); background: #f3f8f3; color: var(--fav-green); }
+
+        .favorites-empty {
+            max-width: 660px;
+            margin: 30px auto 0;
+            padding: 48px 28px;
+            border: 1px solid var(--fav-line);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 8px 26px rgba(32, 49, 37, .05);
+            text-align: center;
+        }
+
+        .favorites-empty-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 18px;
+            border: 1px solid #f1ddda;
+            border-radius: 50%;
+            background: #fff5f2;
+            color: #bf655e;
+            font-size: 1.75rem;
+        }
+
+        .favorites-empty h2 { margin: 0 0 9px; color: #24332a; font-family: Georgia, serif; font-size: 1.55rem; }
+        .favorites-empty p { max-width: 460px; margin: 0 auto 22px; color: var(--fav-muted); line-height: 1.65; }
+        .favorites-empty-link { border-color: var(--fav-green); background: var(--fav-green); color: #fff; }
+        .favorites-empty-link:hover { border-color: var(--fav-green-dark); background: var(--fav-green-dark); color: #fff; }
+
+        @@media (max-width: 1100px) {
+            .favorites-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+
+        @@media (max-width: 800px) {
+            .favorites-page { padding: 24px 18px 48px; }
+            .favorites-hero { align-items: flex-start; flex-direction: column; padding: 25px 24px; }
+            .favorites-description { margin-left: 0; }
+            .favorites-hero-actions { flex-wrap: wrap; }
+            .favorites-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        }
+
+        @@media (max-width: 520px) {
+            .favorites-page { padding: 18px 13px 36px; }
+            .favorites-hero { gap: 19px; padding: 22px 19px; }
+            .favorites-heading { gap: 10px; font-size: 1.65rem; }
+            .favorites-heading-icon { flex-basis: 42px; width: 42px; height: 42px; }
+            .favorites-hero-actions { width: 100%; }
+            .favorites-browse { flex: 1; }
+            .favorites-grid { grid-template-columns: 1fr; }
+            .favorite-card { display: grid; grid-template-columns: 126px minmax(0, 1fr); }
+            .favorite-cover-stage { height: 100%; min-height: 225px; padding: 14px 8px; }
+            .favorite-cover { max-width: 88%; height: 176px; }
+            .favorite-cover-placeholder { width: 96px; height: 148px; }
+            .favorite-cover-placeholder span { max-width: 76px; font-size: .68rem; }
+            .favorite-stock { top: 9px; left: 7px; padding: 5px 6px; font-size: .57rem; }
+            .favorite-remove { top: 8px; right: 7px; width: 30px; height: 30px; }
+            .favorite-category { right: 7px; bottom: 8px; left: 7px; max-width: none; text-align: center; }
+            .favorite-card-body { padding: 14px 12px; }
+            .favorite-title { min-height: auto; font-size: 1rem; }
+            .favorite-meta { align-items: flex-start; flex-direction: column; gap: 3px; }
+            .favorite-isbn { max-width: 100%; }
+            .favorite-actions { grid-template-columns: minmax(0, 1fr) 36px; gap: 5px; }
+            .favorite-add-cart { gap: 5px; padding: 0 5px; font-size: .73rem; }
+            .favorite-details { min-height: 38px; }
+        }
+    </style>
+}
+
+<main class="favorites-page" dir="ltr">
+    <form id="favoritesRequestToken" hidden>@Html.AntiForgeryToken()</form>
+    <header class="favorites-hero">
+        <div>
+            <p class="favorites-kicker"><i class="fas fa-book-open" aria-hidden="true"></i> Your personal bookshelf</p>
+            <h1 class="favorites-heading">
+                <span class="favorites-heading-icon"><i class="fas fa-heart" aria-hidden="true"></i></span>
+                My Favorite Books
+            </h1>
+            <p class="favorites-description">Keep the books you love close by, and pick up where your next read begins.</p>
+        </div>
+        <div class="favorites-hero-actions">
+            <span class="favorites-count"><i class="fas fa-bookmark" aria-hidden="true"></i> @savedCount @(savedCount == 1 ? "book" : "books") saved</span>
+            <a asp-controller="Books" asp-action="Index" class="favorites-browse"><i class="fas fa-arrow-left" aria-hidden="true"></i> Browse books</a>
+        </div>
+    </header>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="favorites-alert success" role="status"><i class="fas fa-check-circle" aria-hidden="true"></i><span>@TempData["Success"]</span></div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="favorites-alert error" role="alert"><i class="fas fa-exclamation-circle" aria-hidden="true"></i><span>@TempData["Error"]</span></div>
+    }
+
+    @if (savedCount > 0)
+    {
+        <section aria-labelledby="saved-books-heading">
+            <div class="favorites-section-heading">
+                <h2 id="saved-books-heading">Saved to your shelf</h2>
+                <span>@savedCount @(savedCount == 1 ? "title" : "titles")</span>
+            </div>
+            <div class="favorites-grid">
+                @foreach (var fav in favorites)
+                {
+                    var book = fav.Book;
+                    if (book == null) { continue; }
+                    var inStock = book.IsActive && book.StockQuantity > 0;
+                    <article class="favorite-card">
+                        <div class="favorite-cover-stage">
+                            @if (!string.IsNullOrWhiteSpace(book.Image))
+                            {
+                                <img src="@book.Image" alt="Cover of @book.Title" class="favorite-cover" data-book-title="@book.Title" />
+                            }
+                            else
+                            {
+                                <div class="favorite-cover-placeholder" aria-label="Book cover unavailable">
+                                    <i class="fas fa-book-open" aria-hidden="true"></i>
+                                    <span>@book.Title</span>
+                                </div>
+                            }
+
+                            <span class="favorite-stock @(inStock ? "" : "unavailable")">
+                                <i class="fas @(inStock ? "fa-check-circle" : "fa-minus-circle")" aria-hidden="true"></i>
+                                @(inStock ? "In stock" : "Unavailable")
+                            </span>
+                            <form asp-controller="Favorites" asp-action="RemoveFromFavorite" asp-route-favoriteId="@fav.Id"
+                                  method="post" class="favorite-remove-form" data-book-title="@book.Title">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="favorite-remove" title="Remove @book.Title from favorites" aria-label="Remove @book.Title from favorites">
+                                    <i class="fas fa-trash-alt" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="favorite-card-body">
+                            <a asp-controller="Books" asp-action="BookDetails" asp-route-id="@book.Id" class="favorite-title">@book.Title</a>
+                            <div class="favorite-meta">
+                                <span class="favorite-price">@book.Price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")) EGP</span>
+                            </div>
+                            <div class="favorite-actions">
+                                <button type="button" class="favorite-add-cart" data-book-id="@book.Id" data-book-title="@book.Title" @(inStock ? null : "disabled")>
+                                    <i class="fas fa-shopping-bag" aria-hidden="true"></i> @(inStock ? "Add to cart" : "Out of stock")
+                                </button>
+                                <a asp-controller="Books" asp-action="BookDetails" asp-route-id="@book.Id" class="favorite-details" title="View book details" aria-label="View details for @book.Title">
+                                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+    else
+    {
+        <section class="favorites-empty">
+            <div class="favorites-empty-icon"><i class="fas fa-book-open" aria-hidden="true"></i></div>
+            <h2>Your bookshelf is waiting</h2>
+            <p>Save a book that catches your eye and it will be waiting here whenever you are ready to read.</p>
+            <a asp-controller="Books" asp-action="Index" class="favorites-empty-link"><i class="fas fa-compass" aria-hidden="true"></i> Explore the library</a>
+        </section>
+    }
+</main>
+
+@section Scripts {
+    <script>
+        function showCoverPlaceholder(image) {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'favorite-cover-placeholder';
+            placeholder.setAttribute('role', 'img');
+            placeholder.setAttribute('aria-label', 'Cover unavailable for ' + image.dataset.bookTitle);
+            const icon = document.createElement('i');
+            icon.className = 'fas fa-book-open';
+            icon.setAttribute('aria-hidden', 'true');
+            const title = document.createElement('span');
+            title.textContent = image.dataset.bookTitle;
+            placeholder.append(icon, title);
+            image.replaceWith(placeholder);
+        }
+
+        document.querySelectorAll('.favorite-cover').forEach(image => {
+            const validateCover = () => {
+                const aspectRatio = image.naturalWidth / image.naturalHeight;
+                if (!image.naturalWidth || !image.naturalHeight || aspectRatio < .38 || aspectRatio > .9) {
+                    showCoverPlaceholder(image);
+                }
+            };
+            if (image.complete) validateCover();
+            else image.addEventListener('load', validateCover, { once: true });
+            image.addEventListener('error', () => showCoverPlaceholder(image), { once: true });
+        });
+
+        document.querySelectorAll('.favorite-add-cart').forEach(button => {
+            button.addEventListener('click', async () => {
+                const bookId = button.dataset.bookId;
+                const bookTitle = button.dataset.bookTitle;
+                const formData = new FormData();
+                formData.append('BookId', bookId);
+                formData.append('Quantity', 1);
+                const token = document.querySelector('#favoritesRequestToken input[name="__RequestVerificationToken"]')?.value;
+                if (token) formData.append('__RequestVerificationToken', token);
+
+                button.disabled = true;
+                try {
+                    const response = await fetch('/Cart/AddToCart', {
+                        method: 'POST',
+                        body: formData,
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    const data = await response.json();
+                    if (!response.ok || !data.success) throw new Error(data.message || 'Unable to add this book to your cart.');
+
+                    if (data.itemsCount !== undefined) {
+                        const cartCount = document.getElementById('cartCount');
+                        if (cartCount) {
+                            cartCount.textContent = data.itemsCount;
+                            cartCount.classList.remove('hidden');
+                        }
+                    }
+                    if (window.Swal) {
+                        const result = await Swal.fire({
+                            icon: 'success',
+                            title: 'Added to your cart',
+                            text: `“${bookTitle}” is ready for checkout.`,
+                            showCancelButton: true,
+                            confirmButtonText: 'View cart',
+                            cancelButtonText: 'Keep browsing',
+                            confirmButtonColor: '#17633d'
+                        });
+                        if (result.isConfirmed) window.location.href = '/Cart/Index';
+                    } else {
+                        window.alert(`“${bookTitle}” was added to your cart.`);
+                    }
+                } catch (error) {
+                    if (window.Swal) {
+                        Swal.fire({ icon: 'error', title: 'Could not add this book', text: error.message, confirmButtonColor: '#17633d' });
+                    } else {
+                        window.alert(error.message);
+                    }
+                } finally {
+                    button.disabled = false;
+                }
+            });
+        });
+
+        document.querySelectorAll('.favorite-remove-form').forEach(form => {
+            form.addEventListener('submit', async event => {
+                if (!window.Swal) return;
+                event.preventDefault();
+                const result = await Swal.fire({
+                    title: 'Remove this book?',
+                    text: `“${form.dataset.bookTitle}” will be removed from your favorites.`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Remove book',
+                    cancelButtonText: 'Keep it',
+                    confirmButtonColor: '#b9423d'
+                });
+                if (result.isConfirmed) form.submit();
+            });
+        });
+    </script>
+}

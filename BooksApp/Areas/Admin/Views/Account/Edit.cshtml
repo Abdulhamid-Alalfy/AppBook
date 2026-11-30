@@ -1,0 +1,320 @@
+@model infrastructure.ViewModel.EditUserVM
+
+@{
+    ViewData["Title"] = "تعديل بيانات المستخدم | Edit User";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تعديل بيانات المستخدم | Edit User</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="~/Admin/css/admin-theme.css" rel="stylesheet" asp-append-version="true" />
+    <style>
+        /* DevExpress Edit Instant Override */
+        body {
+            background-color: #f8fafc !important;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+            font-family: 'Cairo', sans-serif !important;
+            color: #0f172a !important;
+        }
+        body::before { display: none !important; }
+        .page-container {
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+        }
+        .update-container {
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05) !important;
+            overflow: hidden;
+            padding: 0 !important;
+        }
+        .header-section {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+            padding: 24px 30px !important;
+            text-align: center;
+            margin-bottom: 0 !important;
+        }
+        .header-section .header-icon {
+            width: 52px;
+            height: 52px;
+            background-color: #334155 !important;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            color: #f8fafc !important;
+            margin-bottom: 10px;
+        }
+        .header-section h1 {
+            font-size: 1.35rem !important;
+            font-weight: 700 !important;
+            color: #ffffff !important;
+            margin: 0;
+            letter-spacing: 0.3px;
+        }
+        .header-section .header-sub {
+            font-size: 0.88rem !important;
+            color: #94a3b8 !important;
+            margin-top: 4px;
+        }
+        .card-content {
+            padding: 35px 35px 30px 35px !important;
+            background-color: #ffffff !important;
+        }
+        .form-group {
+            margin-bottom: 20px !important;
+        }
+        .control-label {
+            display: block;
+            font-weight: 600 !important;
+            font-size: 0.88rem !important;
+            color: #334155 !important;
+            margin-bottom: 6px;
+        }
+        .input-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-icon {
+            position: absolute;
+            right: 14px;
+            color: #64748b !important;
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+        .form-control {
+            width: 100% !important;
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 6px !important;
+            padding: 10px 40px 10px 14px !important;
+            font-size: 0.92rem !important;
+            color: #0f172a !important;
+        }
+        .form-control:focus {
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+            outline: none !important;
+        }
+        .image-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 20px !important;
+            background-color: #f8fafc !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 8px !important;
+            text-align: center;
+            height: 100%;
+        }
+        .profile-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1 !important;
+            background-color: #ffffff;
+            background-size: cover;
+            background-position: center;
+            margin: 0 auto;
+            display: block;
+        }
+        .image-placeholder {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px dashed #cbd5e1;
+            background-color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            color: #94a3b8;
+            font-size: 2rem;
+        }
+        .image-info {
+            font-size: 0.8rem;
+            color: #64748b;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+        .image-info p { margin-bottom: 3px; }
+        .form-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        .btn-primary {
+            background-color: #1e293b !important;
+            border: 1px solid #1e293b !important;
+            color: #ffffff !important;
+            font-size: 0.92rem !important;
+            font-weight: 600 !important;
+            padding: 10px 24px !important;
+            border-radius: 6px !important;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-primary:hover {
+            background-color: #0f172a !important;
+        }
+        .btn-secondary {
+            background-color: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #334155 !important;
+            font-size: 0.92rem !important;
+            font-weight: 600 !important;
+            padding: 10px 20px !important;
+            border-radius: 6px !important;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .btn-secondary:hover {
+            background-color: #e2e8f0 !important;
+            color: #0f172a !important;
+        }
+        .validation-summary-valid, .validation-summary-errors:empty {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="update-container">
+            <div class="header-section">
+                <div class="header-icon">
+                    <i class="fas fa-user-edit"></i>
+                </div>
+                <h1>تعديل بيانات المستخدم</h1>
+                <div class="header-sub">Edit User Information</div>
+            </div>
+
+            <div class="card-content">
+                <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="ImagePath"  />
+                    <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors"></div>
+
+                    <div class="row g-4">
+                        <div class="col-md-7">
+                            <div class="form-group mb-3">
+                                <label asp-for="FullName" class="control-label">الاسم الكامل / Full Name</label>
+                                <div class="input-container">
+                                    <input asp-for="FullName" class="form-control" placeholder="أدخل الاسم الكامل" />
+                                    <i class="fas fa-user input-icon"></i>
+                                </div>
+                                <span asp-validation-for="FullName" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="Email" class="control-label">البريد الإلكتروني / Email</label>
+                                <div class="input-container">
+                                    <input asp-for="Email" class="form-control" placeholder="user@example.com" />
+                                    <i class="fas fa-envelope input-icon"></i>
+                                </div>
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            <div class="form-group mb-3">
+                                <label asp-for="ImageFile" class="control-label">تغيير الصورة الشخصية / Change Photo</label>
+                                <div class="input-container">
+                                    <input asp-for="ImageFile" type="file" class="form-control" onchange="updateImagePreview(this)" />
+                                    <i class="fas fa-camera input-icon"></i>
+                                </div>
+                                <span asp-validation-for="ImageFile" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5">
+                            <div class="image-section">
+                                <div class="profile-image-container">
+                                    <div id="imagePreview"
+                                         class="@(string.IsNullOrEmpty(Model.ImagePath) ? "image-placeholder" : "profile-image")"
+                                         style="@(string.IsNullOrEmpty(Model.ImagePath) 
+                                             ? "" 
+                                             : $"background-image:url('{Url.Content(Model.ImagePath)}')")">
+                                        @if (string.IsNullOrEmpty(Model.ImagePath))
+                                        {
+                                            <i class="fas fa-user"></i>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="image-info">
+                                    <p><strong>إرشادات الصورة:</strong></p>
+                                    <p>📐 الأبعاد المفضلة: 200×200 بكسل</p>
+                                    <p>📄 الصيغ المدعومة: JPG, PNG, WEBP</p>
+                                    <p>💾 الحد الأقصى للحجم: 5 ميجابايت</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            حفظ التعديلات (Save Changes)
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="fas fa-arrow-right"></i>
+                            العودة للقائمة (Back to List)
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateImagePreview(input) {
+            const preview = document.getElementById('imagePreview');
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = '';
+                    preview.style.backgroundImage = `url(${e.target.result})`;
+                    preview.style.backgroundSize = 'cover';
+                    preview.style.backgroundPosition = 'center';
+                    preview.classList.remove('image-placeholder');
+                    preview.classList.add('profile-image');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                resetImagePreview();
+            }
+        }
+
+        function resetImagePreview() {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '<i class="fas fa-user"></i>';
+            preview.style.backgroundImage = 'none';
+            preview.classList.remove('profile-image');
+            preview.classList.add('image-placeholder');
+        }
+    </script>
+</body>
+</html>

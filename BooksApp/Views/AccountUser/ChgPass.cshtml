@@ -1,0 +1,102 @@
+@model infrastructure.ViewModel.ChgPass
+@{
+    ViewData["Title"] = "Password & Security | BookVerse";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="~/Web/css/ChgPass.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <main class="security-page">
+        <header class="topbar">
+            <a asp-action="Index" asp-controller="Books" class="brand">
+                <span class="brand-mark"><i class="fa-solid fa-book-open"></i></span>
+                <span>BookVerse</span>
+            </a>
+            <a asp-action="Details" asp-controller="AccountUser" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to profile</a>
+        </header>
+
+        <section class="page-intro">
+            <p class="eyebrow">ACCOUNT SETTINGS</p>
+            <h1>Password &amp; security</h1>
+            <p>Update your password to help keep your BookVerse account secure.</p>
+        </section>
+
+        <div class="security-layout">
+            <aside class="security-note">
+                <span class="note-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                <h2>Protect your account</h2>
+                <p>Choose a password you don’t use on other websites. You’ll need your current password to confirm this change.</p>
+                <div class="note-divider"></div>
+                <div class="note-detail"><i class="fa-solid fa-lock"></i><span>Your password is stored securely.</span></div>
+            </aside>
+
+            <section class="password-card" aria-labelledby="form-heading">
+                <div class="card-heading">
+                    <div class="card-icon"><i class="fa-solid fa-key"></i></div>
+                    <div>
+                        <h2 id="form-heading">Change password</h2>
+                        <p>Enter your current password, then choose a new one.</p>
+                    </div>
+                </div>
+
+                <form asp-action="ChgPass" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+
+                    <div class="field-group">
+                        <label asp-for="CurrentPassword">Current password</label>
+                        <div class="password-input">
+                            <input asp-for="CurrentPassword" type="password" autocomplete="current-password" placeholder="Enter current password" />
+                            <button type="button" class="visibility-toggle" aria-label="Show current password" data-password-target="CurrentPassword"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                        <span asp-validation-for="CurrentPassword" class="field-error"></span>
+                    </div>
+
+                    <div class="field-group">
+                        <label asp-for="NewPassword">New password</label>
+                        <div class="password-input">
+                            <input asp-for="NewPassword" type="password" autocomplete="new-password" placeholder="Enter new password" />
+                            <button type="button" class="visibility-toggle" aria-label="Show new password" data-password-target="NewPassword"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                        <span asp-validation-for="NewPassword" class="field-error"></span>
+                    </div>
+
+                    <div class="field-group">
+                        <label asp-for="ConfirmNewPassword">Confirm new password</label>
+                        <div class="password-input">
+                            <input asp-for="ConfirmNewPassword" type="password" autocomplete="new-password" placeholder="Re-enter new password" />
+                            <button type="button" class="visibility-toggle" aria-label="Show password confirmation" data-password-target="ConfirmNewPassword"><i class="fa-regular fa-eye"></i></button>
+                        </div>
+                        <span asp-validation-for="ConfirmNewPassword" class="field-error"></span>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="submit-button"><i class="fa-solid fa-check"></i> Update password</button>
+                        <a asp-action="Details" asp-controller="AccountUser" class="cancel-link">Cancel</a>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        document.querySelectorAll('.visibility-toggle').forEach(function (button) {
+            button.addEventListener('click', function () {
+                const input = document.getElementById(button.dataset.passwordTarget);
+                const showing = input.type === 'text';
+                input.type = showing ? 'password' : 'text';
+                button.setAttribute('aria-label', (showing ? 'Show ' : 'Hide ') + input.labels[0].textContent.toLowerCase());
+                button.innerHTML = showing ? '<i class="fa-regular fa-eye"></i>' : '<i class="fa-regular fa-eye-slash"></i>';
+            });
+        });
+    </script>
+</body>
+</html>

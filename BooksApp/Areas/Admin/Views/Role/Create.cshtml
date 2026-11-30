@@ -1,0 +1,97 @@
+@model infrastructure.ViewModel.CreateRoleVM
+
+@{
+    ViewData["Title"] = "Create role";
+}
+
+@section Styles {
+    <style>
+        .role-create-page { width: 100%; max-width: 900px; margin: 0 auto; }
+        .role-create-heading { display: flex; align-items: center; gap: 15px; margin: 4px 0 22px; }
+        .role-create-heading-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 12px; background: #eff6ff; color: var(--admin-primary); font-size: 1.15rem; }
+        .role-create-heading h1 { margin: 0; color: var(--admin-text); font-size: 1.5rem; font-weight: 800; }
+        .role-create-heading p { margin: 5px 0 0; color: var(--admin-muted); }
+        .role-create-card { overflow: hidden; background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: 10px; box-shadow: var(--admin-shadow); }
+        .role-create-card-body { padding: 24px; }
+        .role-create-label { display: block; margin-bottom: 7px; color: var(--admin-text); font-size: .84rem; font-weight: 700; }
+        .role-create-label .required-mark { color: var(--admin-danger); }
+        .role-create-input-wrap { position: relative; max-width: 520px; }
+        .role-create-input-wrap > i { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: var(--admin-muted); pointer-events: none; }
+        .role-create-input { width: 100%; min-height: 44px; padding: 10px 42px 10px 38px; }
+        .role-create-hint { margin: 7px 0 0; color: var(--admin-muted); font-size: .78rem; }
+        .role-create-error { display: block; margin-top: 6px; font-size: .78rem; }
+        .role-create-validation:empty { display: none; }
+        .role-create-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--admin-border); background: var(--admin-surface-muted); }
+        .role-create-actions .btn { min-height: 40px; padding: 9px 15px; font-weight: 700; }
+        .role-create-actions .btn-secondary { background: #fff !important; }
+        .role-create-spinner { display: none; width: 15px; height: 15px; margin-left: 7px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: role-spin .7s linear infinite; }
+        @@keyframes role-spin { to { transform: rotate(360deg); } }
+        @@media (max-width: 767.98px) {
+            .role-create-card-body { padding: 19px 16px; }
+            .role-create-actions { padding: 14px 16px; }
+        }
+    </style>
+}
+
+<div class="container-fluid">
+    <main class="role-create-page">
+        <header class="role-create-heading">
+            <div class="role-create-heading-icon" aria-hidden="true"><i class="fas fa-user-shield"></i></div>
+            <div>
+                <h1>Create a role</h1>
+                <p>Add a role to manage user permissions.</p>
+            </div>
+        </header>
+
+        <div class="role-create-card">
+            <form asp-action="Create" method="post" id="createRoleForm">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger role-create-validation" role="alert"></div>
+
+                <div class="role-create-card-body">
+                    <label asp-for="Name" class="role-create-label">Role name <span class="required-mark">*</span></label>
+                    <div class="role-create-input-wrap">
+                        <i class="fas fa-user-tag" aria-hidden="true"></i>
+                        <input asp-for="Name" class="form-control role-create-input" placeholder="e.g. Catalog manager" maxlength="50" autocomplete="off" autofocus />
+                    </div>
+                    <span asp-validation-for="Name" class="text-danger role-create-error"></span>
+                    <p class="role-create-hint">Choose a short, descriptive name for this permission group.</p>
+                </div>
+
+                <footer class="role-create-actions">
+                    <a asp-action="Index" class="btn btn-secondary"><i class="fas fa-arrow-left mr-1"></i> Back to roles</a>
+                    <button type="submit" class="btn btn-primary" id="submitRoleButton">
+                        <i class="fas fa-save mr-1"></i><span>Create role</span><span class="role-create-spinner" aria-hidden="true"></span>
+                    </button>
+                </footer>
+            </form>
+        </div>
+    </main>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <script>
+        (() => {
+            const form = document.getElementById('createRoleForm');
+            const name = document.getElementById('Name');
+            const button = document.getElementById('submitRoleButton');
+            const spinner = button.querySelector('.role-create-spinner');
+
+            form.addEventListener('submit', event => {
+                const valid = window.jQuery && jQuery.validator
+                    ? jQuery(form).valid()
+                    : form.checkValidity() && name.value.trim().length > 0;
+
+                if (!valid) {
+                    event.preventDefault();
+                    return;
+                }
+
+                button.disabled = true;
+                button.querySelector('span').textContent = 'Creating...';
+                spinner.style.display = 'inline-block';
+            });
+        })();
+    </script>
+}

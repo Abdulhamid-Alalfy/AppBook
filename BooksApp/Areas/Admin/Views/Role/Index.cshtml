@@ -1,0 +1,113 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model IEnumerable<infrastructure.ViewModel.RoleVM>
+@{
+    ViewData["Title"] = "Index";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<div class="roles-container">
+    <div class="roles-card">
+        <div class="roles-header">
+            <i class="fas fa-user-shield"></i>
+            <h1>Role Manager</h1>
+        </div>
+
+        <div class="roles-content">
+            <a asp-action="Create" class="create-btn">
+                <i class="fas fa-plus"></i>
+               Create Role 
+            </a>
+
+            <div class="table-container">
+                @if (Model != null && Model.Any())
+                {
+                    <table class="table roles-table">
+                        <thead>
+                            <tr>
+                                <th>
+                                    <i class="fas fa-tag"></i>
+                                    @Html.DisplayNameFor(model => model.Name)
+                                </th>
+                                <th>
+                                    <i class="fas fa-cogs"></i>
+                                    Action
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var role in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @Html.DisplayFor(modelItem => role.Name)
+                                    </td>
+                                    <td>
+                                        <div class="action-links">
+                                            @Html.ActionLink("Edit", "Edit", new { id = role.Id }, new { @class = "action-link edit" })
+                                            <button type="button" class="btn btn-sm btn-danger role-delete-btn"
+                                                    onclick="confirmDelete('@role.Id', '@role.Name')">
+                                            <i class="fas fa-trash"></i>
+                                            Delete
+                                        </button>                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="empty-state">
+                        <i class="fas fa-users-slash"></i>
+                        <h3>Not Found Role</h3>
+                        <p>
+                            No roles found. Create a new role to get started.
+                            .
+                        </p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Confirm Deletion
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <i class="fas fa-user-times" style="font-size: 3rem; color: #dc3545; margin-bottom: 1rem;"></i>
+                    <p>Are you sure you want to delete the user?<strong id="roleNameToDelete"></strong>؟</p>
+                    <p class="text-muted">This action cannot be reversed.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>
+                    Exit
+                </button>
+                <form id="deleteForm" method="post" asp-action="Delete" class="d-inline">
+                    <input type="hidden" name="id" id="roleIdToDelete" />
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>
+                        Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    function confirmDelete(roleId, roleName) {
+           document.getElementById('roleIdToDelete').value = roleId;
+           document.getElementById('roleNameToDelete').textContent = roleName;
+           new bootstrap.Modal(document.getElementById('deleteModal')).show();
+       }
+</script>

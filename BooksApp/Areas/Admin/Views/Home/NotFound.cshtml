@@ -1,0 +1,181 @@
+﻿@{
+
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Page Not Found</title>
+    <link href="~/Admin/css/admin-theme.css" rel="stylesheet" asp-append-version="true">
+</head>
+<body>
+    <!-- Cyber grid background -->
+    <div class="cyber-grid"></div>
+
+    <!-- Animated background particles -->
+    <div class="particles"></div>
+
+    <!-- Floating decorative elements -->
+    <div class="floating-element">⚠️</div>
+    <div class="floating-element">❌</div>
+    <div class="floating-element">🔥</div>
+    <div class="floating-element">⚡</div>
+
+    <div class="container">
+        <div class="error-number">404</div>
+        <h1 class="error-title">PAGE NOT FOUND</h1>
+        <p class="error-subtitle">
+            The page you're looking for doesn't exist or has been moved.
+            Don't worry, you can navigate back to safety or search for what you need.
+        </p>
+
+        <div class="search-box">
+            <input type="text" class="search-input" placeholder="Search for what you need...">
+            <button class="search-btn">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                </svg>
+            </button>
+        </div>
+
+        <div class="buttons">
+            <a href="#" class="btn btn-primary">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+                </svg>
+                Go Home
+            </a>
+            <a href="#" class="btn btn-secondary">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+                </svg>
+                Go Back
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Create animated particles
+        function createParticles() {
+            const particlesContainer = document.querySelector('.particles');
+            const particleCount = 60;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Handle search functionality
+        function handleSearch() {
+            const searchInput = document.querySelector('.search-input');
+            const searchBtn = document.querySelector('.search-btn');
+
+            function performSearch() {
+                const query = searchInput.value.trim();
+                if (query) {
+                    console.log('Searching for:', query);
+                    // Add red glow effect when searching
+                    searchInput.style.boxShadow = '0 0 30px rgba(255, 0, 0, 0.5)';
+                    setTimeout(() => {
+                        searchInput.style.boxShadow = '0 0 20px rgba(255, 0, 0, 0.3)';
+                    }, 1000);
+                }
+            }
+
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        }
+
+        // Handle button clicks
+        function handleButtons() {
+            const homeBtn = document.querySelector('.btn-primary');
+            const backBtn = document.querySelector('.btn-secondary');
+
+            homeBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.location.href = '/';
+            });
+
+            backBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                window.history.back();
+            });
+        }
+
+        // Add hover effects to floating elements
+        function addHoverEffects() {
+            const floatingElements = document.querySelectorAll('.floating-element');
+            floatingElements.forEach(element => {
+                element.addEventListener('mouseenter', function() {
+                    this.style.color = 'rgba(255, 0, 0, 0.6)';
+                    this.style.transform = 'scale(1.5)';
+                    this.style.textShadow = '0 0 20px #ff0000';
+                });
+
+                element.addEventListener('mouseleave', function() {
+                    this.style.color = 'rgba(255, 0, 0, 0.1)';
+                    this.style.transform = 'scale(1)';
+                    this.style.textShadow = 'none';
+                });
+            });
+        }
+
+        // Add glitch effect to 404 number
+        function addGlitchEffect() {
+            const errorNumber = document.querySelector('.error-number');
+            setInterval(() => {
+                if (Math.random() < 0.1) {
+                    errorNumber.style.textShadow = '0 0 30px #ff0000, 2px 0 0 #ff0000, -2px 0 0 #00ff00';
+                    setTimeout(() => {
+                        errorNumber.style.textShadow = '0 0 30px #ff0000, 0 0 60px #ff0000';
+                    }, 100);
+                }
+            }, 2000);
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            handleSearch();
+            handleButtons();
+            addHoverEffects();
+            addGlitchEffect();
+        });
+
+        // Add 3D tilt effect
+        document.addEventListener('mousemove', function(e) {
+            const container = document.querySelector('.container');
+            const rect = container.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 15;
+                const rotateY = (centerX - x) / 15;
+
+                container.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            }
+        });
+
+        document.addEventListener('mouseleave', function() {
+            const container = document.querySelector('.container');
+            container.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+        });
+    </script>
+</body>
+</html>

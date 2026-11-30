@@ -1,0 +1,287 @@
+@model infrastructure.ViewModel.LoginVM
+@{
+    ViewData["Title"] = "تسجيل الدخول | Admin Login";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | Admin Login</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="~/Admin/css/admin-theme.css" rel="stylesheet" asp-append-version="true">
+    <style>
+        /* Force solid colors & bypass browser cache */
+        body {
+            background: #f1f5f9 !important;
+            background-color: #f1f5f9 !important;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 15px;
+            font-family: 'Cairo', sans-serif !important;
+            color: #0f172a !important;
+        }
+        body::before, .floating-shapes, .shape {
+            display: none !important;
+        }
+        .page-container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .login-container {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 14px !important;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08) !important;
+            overflow: hidden;
+            width: 100%;
+        }
+        .login-header {
+            background: #1e293b !important;
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+            padding: 30px 25px !important;
+            text-align: center;
+        }
+        .login-header .header-icon {
+            width: 56px;
+            height: 56px;
+            background: #334155 !important;
+            background-color: #334155 !important;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #f8fafc !important;
+            margin-bottom: 12px;
+        }
+        .login-header h1 {
+            font-size: 1.4rem !important;
+            font-weight: 700 !important;
+            color: #ffffff !important;
+            margin: 0;
+            text-shadow: none !important;
+        }
+        .login-header .header-sub {
+            font-size: 0.9rem !important;
+            color: #94a3b8 !important;
+            margin-top: 5px;
+        }
+        .login-body {
+            padding: 35px 35px 25px 35px !important;
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+        }
+        .form-group {
+            margin-bottom: 20px !important;
+        }
+        .control-label {
+            display: block;
+            font-weight: 600 !important;
+            font-size: 0.9rem !important;
+            color: #475569 !important;
+            margin-bottom: 7px !important;
+            text-shadow: none !important;
+        }
+        .input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-icon {
+            position: absolute;
+            right: 14px;
+            left: auto;
+            color: #64748b !important;
+            font-size: 0.95rem;
+            pointer-events: none;
+            z-index: 4;
+        }
+        .form-control {
+            width: 100% !important;
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 8px !important;
+            padding: 11px 40px 11px 14px !important;
+            font-size: 0.95rem !important;
+            color: #0f172a !important;
+            backdrop-filter: none !important;
+        }
+        .form-control:focus {
+            background: #ffffff !important;
+            border-color: #2563eb !important;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+            outline: none;
+            color: #0f172a !important;
+            transform: none !important;
+        }
+        .form-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 15px 0 25px 0 !important;
+        }
+        .form-check-input {
+            width: 17px;
+            height: 17px;
+            border-radius: 4px;
+            border: 1.5px solid #cbd5e1;
+            accent-color: #1e293b;
+            cursor: pointer;
+            margin: 0 !important;
+        }
+        .form-check-label {
+            font-size: 0.9rem !important;
+            color: #475569 !important;
+            cursor: pointer;
+            user-select: none;
+        }
+        .btn-primary {
+            width: 100% !important;
+            background: #1e293b !important;
+            background-color: #1e293b !important;
+            border: 1px solid #1e293b !important;
+            color: #ffffff !important;
+            border-radius: 8px !important;
+            padding: 12px !important;
+            font-weight: 600 !important;
+            font-size: 1rem !important;
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+            text-transform: none !important;
+            letter-spacing: normal !important;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary:hover {
+            background: #0f172a !important;
+            background-color: #0f172a !important;
+            border-color: #0f172a !important;
+            transform: translateY(-1px) !important;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15) !important;
+        }
+        .register-prompt {
+            text-align: center;
+            margin-top: 22px !important;
+            padding-top: 18px !important;
+            border-top: 1px solid #e2e8f0 !important;
+            font-size: 0.9rem !important;
+            color: #475569 !important;
+        }
+        .register-prompt a {
+            color: #2563eb !important;
+            font-weight: 600 !important;
+            text-decoration: none !important;
+            margin-left: 5px;
+        }
+        .register-prompt a:hover {
+            text-decoration: underline !important;
+            color: #1d4ed8 !important;
+        }
+        .back-link {
+            text-align: center;
+            margin-top: 14px !important;
+        }
+        .back-link a {
+            color: #64748b !important;
+            font-size: 0.88rem !important;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .back-link a:hover {
+            color: #0f172a !important;
+        }
+        .validation-summary-valid, .validation-summary-errors:empty {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="header-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h1>تسجيل الدخول</h1>
+                <div class="header-sub">لوحة التحكم الإدارية — Admin Panel</div>
+            </div>
+
+            <div class="login-body">
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success py-2 px-3 mb-3 small rounded-3">
+                        <i class="fas fa-check-circle me-1"></i> @TempData["Success"]
+                    </div>
+                }
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger py-2 px-3 mb-3 small rounded-3">
+                        <i class="fas fa-exclamation-circle me-1"></i> @TempData["Error"]
+                    </div>
+                }
+                <form asp-action="Login" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors"></div>
+
+                    <div class="form-group">
+                        <label asp-for="Email" class="control-label">البريد الإلكتروني / Email</label>
+                        <div class="input-group">
+                            <input asp-for="Email" class="form-control" placeholder="admin@example.com" autocomplete="username" />
+                            <i class="fas fa-envelope input-icon"></i>
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Password" class="control-label">كلمة المرور / Password</label>
+                        <div class="input-group">
+                            <input asp-for="Password" class="form-control" placeholder="••••••••" autocomplete="current-password" />
+                            <i class="fas fa-key input-icon"></i>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" asp-for="RememberMe" id="rememberMeCheck" />
+                        <label class="form-check-label" for="rememberMeCheck">
+                            تذكرني في هذا الجهاز (Remember Me)
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i>
+                        تسجيل الدخول (Sign In)
+                    </button>
+                </form>
+
+                <div class="register-prompt">
+                    <span>ليس لديك حساب؟</span>
+                    <a asp-action="Register">
+                        <i class="fas fa-user-plus"></i> إنشاء حساب جديد
+                    </a>
+                </div>
+
+                <div class="back-link">
+                    <a asp-area="" asp-controller="Books" asp-action="Index">
+                        <i class="fas fa-arrow-left"></i>
+                        العودة للمتجر (Back to Store)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

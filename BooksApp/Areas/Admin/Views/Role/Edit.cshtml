@@ -1,0 +1,180 @@
+﻿@model infrastructure.ViewModel.RoleVM
+@{
+    ViewData["Title"] = "Edit";
+}
+
+@section Styles
+{
+
+
+}
+<div class="edit-role-container">
+    <div class="edit-role-card">
+        <div class="edit-role-header">
+            <div class="breadcrumb">
+                <a asp-action="Index">
+                    <i class="fas fa-home"></i>
+                   RoleManager
+                </a>
+                <span class="breadcrumb-separator">
+                    <i class="fas fa-chevron-left"></i>
+                </span>
+                <span style="color: white;">Edit Role</span>
+            </div>
+            <i class="fas fa-user-edit"></i>
+            <h1>Edit Role</h1>
+            <p>Edit Role</p>
+        </div>
+
+        <div class="edit-role-content">
+            <div class="form-container">
+                <div class="role-info">
+                    <h5>
+                        <i class="fas fa-info-circle"></i>
+                        Current role information
+                    </h5>
+                    <p>You can edit the role name below. Make sure the new name is clear and understandable.</p>
+                    <div class="current-value">
+                        Current value:
+                        <strong>@Model?.Name</strong>
+                    </div>
+                </div>
+
+                <div class="success-message" id="successMessage">
+                    <i class="fas fa-check-circle"></i>
+                    Role updated successfully!
+
+                </div>
+
+                <form asp-action="Edit" id="editRoleForm">
+                    <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                    <div class="form-group">
+                        <label asp-for="Name" class="control-label">
+                            <i class="fas fa-tag"></i>
+                            Name of the new role
+
+                        </label>
+                        <div style="position: relative;">
+                            <input asp-for="Name" class="form-control" placeholder="Role..." />
+                            <i class="fas fa-user-shield input-icon"></i>
+                        </div>
+                        <span asp-validation-for="Name" class="field-validation-error"></span>
+                    </div>
+
+                    <div class="btn-container">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-save"></i>
+                           Save Change
+                        </button>
+                        <a asp-action="Index" class="btn-secondary">
+                            <i class="fas fa-arrow-right"></i>
+                           Back List
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p>
+            Saving changes...
+        </p>
+    </div>
+</div>
+    @section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('editRoleForm');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const nameInput = document.querySelector('input[name="Name"]');
+        const originalValue = nameInput.value;
+        form.addEventListener('submit', function(e) {
+            const isValid = form.checkValidity();
+            if (isValid && nameInput.value.trim() !== '') {
+                loadingOverlay.style.display = 'flex';
+            }
+        });
+
+        nameInput.addEventListener('input', function() {
+            const errorSpan = this.parentNode.nextElementSibling;
+            const formGroup = this.closest('.form-group');
+            formGroup.classList.remove('has-value', 'has-error');
+            if (this.value.trim() === '') {
+                errorSpan.textContent = 'Role required';
+                errorSpan.style.display = 'block';
+                formGroup.classList.add('has-error');
+            } else if (this.value.length < 2) {
+                    errorSpan.textContent = '
+    Role name must be at least two letters.';
+                errorSpan.style.display = 'block';
+                formGroup.classList.add('has-error');
+            } else {
+                errorSpan.style.display = 'none';
+                formGroup.classList.add('has-value');
+            }
+
+            // Check if value changed from original
+            updateSubmitButton();
+        });
+
+        function updateSubmitButton() {
+            const submitBtn = document.querySelector('.btn-primary');
+            const hasChanged = nameInput.value.trim() !== originalValue;
+            const isValid = nameInput.value.trim().length >= 2;
+
+            if (hasChanged && isValid) {
+                submitBtn.style.background = 'linear-gradient(135deg, #00b894, #00cec9)';
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Save';
+            } else if (!hasChanged) {
+                submitBtn.style.background = 'linear-gradient(135deg, #6c757d, #495057)';
+                submitBtn.innerHTML = '<i class="fas fa-info-circle"></i>Not Found';
+            } else {
+                submitBtn.style.background = 'linear-gradient(135deg, #f093fb, #f5576c)';
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> Save Change';
+            }
+        }
+        const inputs = document.querySelectorAll('.form-control');
+        inputs.forEach(input => {
+            input.addEventListener('focus', function() {
+                this.parentNode.parentNode.classList.add('focused');
+            });
+
+            input.addEventListener('blur', function() {
+                if (this.value === '') {
+                    this.parentNode.parentNode.classList.remove('focused');
+                }
+            });
+            if (input.value !== '') {
+                input.parentNode.parentNode.classList.add('focused');
+                input.closest('.form-group').classList.add('has-value');
+            }
+        });
+        nameInput.addEventListener('input', function() {
+            let counter = this.parentNode.parentNode.querySelector('.char-counter');
+            if (!counter) {
+                counter = document.createElement('div');
+                counter.className = 'char-counter';
+                counter.style.cssText = 'font-size: 12px; color: #6c757d; text-align: left; margin-top: 5px;';
+                this.parentNode.parentNode.appendChild(counter);
+            }
+            const length = this.value.length;
+            counter.textContent = `${length}/50 letter `;
+
+            if (length > 50) {
+                counter.style.color = '#e74c3c';
+                this.style.borderColor = '#e74c3c';
+            } else if (length > 40) {
+                counter.style.color = '#f39c12';
+            } else {
+                counter.style.color = '#6c757d';
+            }
+        });
+        nameInput.dispatchEvent(new Event('input'));
+        updateSubmitButton();
+    });
+</script>
+}

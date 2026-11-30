@@ -1,0 +1,147 @@
+@model infrastructure.ViewModel.EditUserView
+
+
+@{
+    ViewData["Title"] = "UpdateUser" ;
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="~/Web/css/UpdateUser.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <div class="header-icon">
+                <i class="fas fa-user-edit"></i>
+            </div>
+            <h1>Update</h1>
+            <h4>UpdateRegisterModel</h4>
+        </div>
+
+        <div class="form-container">
+            <div class="row">
+                <div class="col-md-4">
+                    <form asp-action="UpdateUser" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="UserId" />
+                        <input type="hidden" asp-for="PhotoPath" />
+                        
+                        <div asp-validation-summary="ModelOnly" class="text-danger validation-summary-errors"></div>
+                        
+                        <div class="form-group">
+                            <label asp-for="FullName" class="control-label">Full Name</label>
+                            <div class="input-wrapper">
+                                <input asp-for="FullName" class="form-control" placeholder="Name" />
+                                <i class="fas fa-user form-icon"></i>
+                            </div>
+                            <span asp-validation-for="FullName" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label asp-for="Email" class="control-label">Email</label>
+                            <div class="input-wrapper">
+                                <input asp-for="Email" class="form-control" placeholder="Email" />
+                                <i class="fas fa-envelope form-icon"></i>
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="ImageFile" class="control-label">Profile Picture</label>
+                            <div class="input-wrapper">
+                                <input type="file" asp-for="ImageFile" class="form-control" accept="image/*" />
+                                <i class="fas fa-image form-icon"></i>
+                            </div>
+                            <span asp-validation-for="ImageFile" class="text-danger"></span>
+                        </div>
+                       
+                        <div class="form-group">
+                            <input type="submit" value="Save Changes" class="btn btn-primary" />
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div>
+                <a asp-action="Details" asp-route-id="@Model.UserId" class="back-link">
+                    <i class="fas fa-arrow-right"></i>
+                    Back to Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('.form-control');
+            
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    const label = this.closest('.form-group').querySelector('label');
+                    if (label) {
+                        label.style.color = '#32cd32';
+                    }
+                });
+                
+                input.addEventListener('blur', function() {
+                    if (!this.value) {
+                        const label = this.closest('.form-group').querySelector('label');
+                        if (label) {
+                            label.style.color = '#2d5a2d';
+                        }
+                    }
+                });
+
+                input.addEventListener('input', function() {
+                    const errorSpan = this.closest('.form-group').querySelector('.text-danger');
+                    if (this.value.trim() !== '' && errorSpan) {
+                        errorSpan.style.display = 'none';
+                        this.style.borderColor = '#32cd32';
+                    }
+                });
+            });
+
+            function createFloatingShape() {
+                const shapes = document.querySelector('.floating-shapes');
+                const shape = document.createElement('div');
+                shape.className = 'shape';
+                shape.style.left = Math.random() * 100 + '%';
+                shape.style.width = shape.style.height = (Math.random() * 60 + 40) + 'px';
+                shape.style.animationDelay = '0s';
+                shape.style.background = `rgba(${Math.random() > 0.5 ? '50, 205, 50' : '34, 139, 34'}, 0.1)`;
+                
+                shapes.appendChild(shape);
+                
+                setTimeout(() => {
+                    shape.remove();
+                }, 15000);
+            }
+            setInterval(createFloatingShape, 3000);
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

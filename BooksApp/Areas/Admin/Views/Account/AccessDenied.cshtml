@@ -1,0 +1,91 @@
+﻿@{
+
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Denied - Unauthorized Access</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="~/Admin/css/admin-theme.css" rel="stylesheet" asp-append-version="true">
+</head>
+<body>
+    <div class="background-animation">
+        <div class="bg-shape"></div>
+        <div class="bg-shape"></div>
+        <div class="bg-shape"></div>
+    </div>
+
+    <div class="main-container">
+        <div class="error-card">
+            <div class="security-banner">
+                <i class="fas fa-shield-alt security-icon"></i>
+                <span class="security-text">Security Alert: Unauthorized access attempt detected</span>
+            </div>
+
+            <div class="error-display">
+                <div class="error-code">403</div>
+                <h1 class="error-title">Access Denied</h1>
+                <p class="error-subtitle">
+                    Your request has been blocked due to insufficient privileges or security restrictions.
+                    This incident has been logged for security purposes.
+                </p>
+            </div>
+
+            <div class="status-grid">
+                <div class="status-item">
+                    <div class="status-icon"><i class="fas fa-user-shield"></i></div>
+                    <div class="status-label">Authentication</div>
+                    <div class="status-value">Required</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-icon"><i class="fas fa-key"></i></div>
+                    <div class="status-label">Authorization</div>
+                    <div class="status-value">Failed</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-icon"><i class="fas fa-server"></i></div>
+                    <div class="status-label">Server Status</div>
+                    <div class="status-value">Operational</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a href="/login" class="btn btn-primary" onclick="handleLogin(event)">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </a>
+                <a href="/" class="btn btn-secondary" onclick="handleHome(event)">
+                    <i class="fas fa-home"></i>
+                    Return Home
+                </a>
+                <a href="/support" class="btn btn-secondary" onclick="handleSupport(event)">
+                    <i class="fas fa-life-ring"></i>
+                    Get Help
+                </a>
+            </div>
+
+            <div class="footer-info">
+                <div class="info-item">
+                    <i class="fas fa-clock info-icon"></i>
+                    <span id="timestamp"></span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-globe info-icon"></i>
+                    <span id="user-ip">IP: Protected</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-file-alt info-icon"></i>
+                    <span id="request-id">Request ID: #A7F9-2B84</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/js/AccessDenied.js">
+
+    </script>
+</body>
+</html>

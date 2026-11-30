@@ -1,0 +1,222 @@
+@model infrastructure.ViewModel.OrderVM
+
+@{
+    ViewData["Title"] = $"Order Details {Model.OrderNumber}";
+    Layout = null;
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+    var orderItems = Model.OrderItems ?? new List<infrastructure.ViewModel.OrderItemVM>();
+    var totalItems = orderItems.Sum(i => i.Quantity);
+}
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+    <link href="~/Web/css/DetalisOrder.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <main class="order-page">
+        <div class="order-shell">
+            <header class="order-hero">
+                <div>
+                    <a href="@Url.Action("Index", "Order")" class="back-link">
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back to Orders</span>
+                    </a>
+                    <div class="hero-title-row">
+                        <span class="hero-icon"><i class="fas fa-receipt"></i></span>
+                        <div>
+                            <p class="eyebrow">Order Details</p>
+                            <h1>@Model.OrderNumber</h1>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero-actions">
+                    <button type="button" class="print-btn" onclick="window.print()">
+                        <i class="fas fa-print"></i>
+                        <span>Print</span>
+                    </button>
+                </div>
+            </header>
+
+            <section class="summary-grid" aria-label="Order summary">
+                <div class="summary-card">
+                    <span class="summary-icon"><i class="fas fa-calendar-day"></i></span>
+                    <span class="summary-label">Order Date</span>
+                    <strong>@Model.OrderDate.ToString("MMM dd, yyyy")</strong>
+                    <small>@Model.OrderDate.ToString("hh:mm tt")</small>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon"><i class="fas fa-book-open"></i></span>
+                    <span class="summary-label">Books</span>
+                    <strong>@totalItems</strong>
+                    <small>Total quantity</small>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-icon"><i class="fas fa-credit-card"></i></span>
+                    <span class="summary-label">Payment</span>
+                    <strong>@Model.PaymentMethod</strong>
+                    <small>Selected method</small>
+                </div>
+                <div class="summary-card total-card">
+                    <span class="summary-icon"><i class="fas fa-wallet"></i></span>
+                    <span class="summary-label">Total</span>
+                    <strong>@Model.TotalAmount.ToString("N2", culture) EGP</strong>
+                    <small>Final amount</small>
+                </div>
+            </section>
+
+            <div class="content-grid">
+                <section class="panel books-panel">
+                    <div class="panel-header">
+                        <div>
+                            <p class="eyebrow">Items</p>
+                            <h2>Ordered Books</h2>
+                        </div>
+                        <span class="soft-pill">@totalItems items</span>
+                    </div>
+
+                    <div class="book-list">
+                        @foreach (var item in orderItems)
+                        {
+                            <article class="book-row">
+                                <div class="book-main">
+                                    @if (!string.IsNullOrWhiteSpace(item.BookImageUrl))
+                                    {
+                                        <img src="@Url.Content(item.BookImageUrl)" alt="@item.BookTitle" class="book-cover">
+                                    }
+                                    else
+                                    {
+                                        <div class="book-cover cover-placeholder">
+                                            <i class="fas fa-book"></i>
+                                        </div>
+                                    }
+                                    <div class="book-copy">
+                                        <h3>@item.BookTitle</h3>
+                                        @if (!string.IsNullOrWhiteSpace(item.BookAuthor))
+                                        {
+                                            <p><i class="fas fa-feather-alt"></i>@item.BookAuthor</p>
+                                        }
+                                    </div>
+                                </div>
+
+                                <div class="book-metrics">
+                                    <div>
+                                        <span>Price</span>
+                                        <strong>@item.Price.ToString("N2", culture) EGP</strong>
+                                    </div>
+                                    <div>
+                                        <span>Qty</span>
+                                        <strong>@item.Quantity</strong>
+                                    </div>
+                                    <div>
+                                        <span>Subtotal</span>
+                                        <strong>@item.SubTotal.ToString("N2", culture) EGP</strong>
+                                    </div>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                </section>
+
+                <aside class="side-stack">
+                    <section class="panel">
+                        <div class="panel-header compact">
+                            <div>
+                                <p class="eyebrow">Delivery</p>
+                                <h2>Shipping Details</h2>
+                            </div>
+                        </div>
+
+                        <dl class="details-list">
+                            <div>
+                                <dt><i class="fas fa-location-dot"></i> Address</dt>
+                                <dd>@Model.ShippingAddress</dd>
+                            </div>
+                            <div>
+                                <dt><i class="fas fa-city"></i> City</dt>
+                                <dd>@Model.ShippingCity</dd>
+                            </div>
+                            <div>
+                                <dt><i class="fas fa-phone"></i> Phone</dt>
+                                <dd>@Model.PhoneNumber</dd>
+                            </div>
+                        </dl>
+                    </section>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+                    {
+                        <section class="panel note-panel">
+                            <div class="panel-header compact">
+                                <div>
+                                    <p class="eyebrow">Customer Note</p>
+                                    <h2>Notes</h2>
+                                </div>
+                            </div>
+                            <p>@Model.Notes</p>
+                        </section>
+                    }
+
+                    @if (Model.Status == Domin.Models.OrderStatus.Pending || Model.Status == Domin.Models.OrderStatus.Processing)
+                    {
+                        <section class="panel action-panel">
+                            <div>
+                                <h2>Need to cancel?</h2>
+                                <p>You can cancel this order before it moves to shipping.</p>
+                            </div>
+                            <form asp-action="Cancel" asp-controller="Order" asp-route-id="@Model.Id" method="post"
+                                  onsubmit="return confirm('Are you sure you want to cancel the order?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="cancel-btn">
+                                    <i class="fas fa-xmark"></i>
+                                    <span>Cancel Order</span>
+                                </button>
+                            </form>
+                        </section>
+                    }
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (TempData["Success"] != null)
+            {
+                <text>
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Done',
+                    text: '@Html.Raw(TempData["Success"])',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0f766e',
+                    timer: 4500,
+                    timerProgressBar: true
+                });
+                </text>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <text>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Alert',
+                    text: '@Html.Raw(TempData["Error"])',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#dc2626'
+                });
+                </text>
+            }
+        });
+    </script>
+</body>
+</html>

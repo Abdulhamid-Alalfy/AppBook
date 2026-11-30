@@ -1,0 +1,497 @@
+@model List<infrastructure.ViewModel.ListUserVM>
+
+@section Styles
+{
+    <style>
+        /* DevExpress Grid Instant Override */
+        body {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+            font-family: 'Cairo', sans-serif !important;
+        }
+        .dx-datagrid-card {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 8px !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06) !important;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .dx-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px !important;
+            background: #ffffff !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        .dx-title {
+            font-size: 1.15rem !important;
+            font-weight: 700 !important;
+            color: #1e293b !important;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .dx-count-badge {
+            background: #f1f5f9 !important;
+            color: #475569 !important;
+            border: 1px solid #cbd5e1 !important;
+            font-size: 0.8rem !important;
+            padding: 2px 9px !important;
+            border-radius: 12px !important;
+        }
+        .dx-btn-primary {
+            background: #1e293b !important;
+            border: 1px solid #1e293b !important;
+            color: #ffffff !important;
+            font-size: 0.88rem !important;
+            font-weight: 600 !important;
+            padding: 8px 16px !important;
+            border-radius: 6px !important;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .dx-btn-primary:hover {
+            background: #0f172a !important;
+            color: #ffffff !important;
+        }
+        .dx-search-row {
+            padding: 12px 20px !important;
+            background: #fcfdfe !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .dx-search-input-wrapper {
+            position: relative;
+            max-width: 320px;
+            width: 100%;
+        }
+        .dx-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+        .dx-search-input {
+            width: 100%;
+            padding: 6px 30px 6px 34px !important;
+            font-size: 0.88rem !important;
+            border: 1px solid #cbd5e1 !important;
+            border-radius: 6px !important;
+            background: #ffffff !important;
+            color: #0f172a !important;
+        }
+        .dx-table thead th {
+            background: #f1f5f9 !important;
+            color: #334155 !important;
+            font-weight: 600 !important;
+            font-size: 0.82rem !important;
+            text-transform: uppercase !important;
+            letter-spacing: 0.5px !important;
+            padding: 11px 16px !important;
+            border-bottom: 2px solid #cbd5e1 !important;
+            border-top: none !important;
+        }
+        .dx-table tbody td {
+            padding: 12px 16px !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+            color: #1e293b !important;
+            font-size: 0.9rem !important;
+            vertical-align: middle !important;
+        }
+        .dx-avatar-img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #cbd5e1;
+            display: block;
+        }
+        .dx-avatar-placeholder {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #64748b;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            border: 1px solid #cbd5e1;
+        }
+        .dx-badge-role {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .dx-badge-admin {
+            background: #eff6ff !important;
+            color: #1d4ed8 !important;
+            border: 1px solid #bfdbfe !important;
+        }
+        .dx-badge-user {
+            background: #f1f5f9 !important;
+            color: #334155 !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        .dx-btn-edit {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #334155 !important;
+            padding: 5px 12px !important;
+            border-radius: 5px !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            text-decoration: none !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .dx-btn-edit:hover {
+            background: #eff6ff !important;
+            border-color: #93c5fd !important;
+            color: #2563eb !important;
+        }
+        .dx-btn-delete {
+            background: #fef2f2 !important;
+            border: 1px solid #fecaca !important;
+            color: #dc2626 !important;
+            padding: 5px 12px !important;
+            border-radius: 5px !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .dx-btn-delete:hover {
+            background: #fee2e2 !important;
+            border-color: #f87171 !important;
+            color: #b91c1c !important;
+        }
+        .dx-pagination-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px !important;
+            background: #fafafa !important;
+            border-top: 1px solid #e2e8f0 !important;
+        }
+    </style>
+}
+
+<div class="container mt-3">
+    <div class="dx-datagrid-card">
+        <!-- DevExpress Toolbar -->
+        <div class="dx-toolbar">
+            <div class="dx-title-group">
+                <h2 class="dx-title">
+                    <i class="fas fa-users-cog"></i>
+                    إدارة المستخدمين / Users Management
+                </h2>
+                <span class="dx-count-badge">@Model.Count Users</span>
+            </div>
+            <div>
+                <a asp-action="Register" class="dx-btn-primary">
+                    <i class="fas fa-user-plus"></i>
+                    إضافة مستخدم جديد / Add User
+                </a>
+            </div>
+        </div>
+
+        <!-- DevExpress Search / Filter Row -->
+        <div class="dx-search-row">
+            <div class="dx-search-input-wrapper">
+                <i class="fas fa-search dx-search-icon"></i>
+                <input type="text" id="searchInput" class="dx-search-input" placeholder="بحث بالاسم أو البريد أو الدور..." onkeyup="searchUsers()" />
+                <button type="button" class="btn-clear" onclick="clearSearch()" style="display: none;">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="dx-status-text">
+                <span id="searchResults">عرض كل المستخدمين (@Model.Count)</span>
+            </div>
+        </div>
+
+        <!-- DevExpress Table View -->
+        <div class="table-responsive">
+            <table class="table dx-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;"><i class="fas fa-user me-1 text-muted"></i> الاسم الكامل / Full Name</th>
+                        <th style="width: 30%;"><i class="fas fa-envelope me-1 text-muted"></i> البريد الإلكتروني / Email</th>
+                        <th style="width: 15%;"><i class="fas fa-shield-alt me-1 text-muted"></i> الصلاحيات / Roles</th>
+                        <th style="width: 12%; text-align: center;"><i class="fas fa-image me-1 text-muted"></i> الصورة / Photo</th>
+                        <th style="width: 18%; text-align: center;"><i class="fas fa-sliders-h me-1 text-muted"></i> الإجراءات / Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@user.FullName</td>
+                            <td class="text-secondary">@user.Email</td>
+                            <td>
+                                @foreach (var role in user.Roles)
+                                {
+                                    var badgeClass = role.Equals("Admin", StringComparison.OrdinalIgnoreCase) ? "dx-badge-admin" : "dx-badge-user";
+                                    <span class="dx-badge-role @badgeClass">@role</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="dx-avatar-wrapper">
+                                    @if (!string.IsNullOrEmpty(user.Image))
+                                    {
+                                        <img src="@Url.Content(user.Image)" class="dx-avatar-img" alt="Avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex';" />
+                                        <div class="dx-avatar-placeholder" style="display:none;"><i class="fas fa-user"></i></div>
+                                    }
+                                    else
+                                    {
+                                        <div class="dx-avatar-placeholder"><i class="fas fa-user"></i></div>
+                                    }
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <div class="dx-action-group">
+                                    <a asp-action="Edit" asp-controller="Account" asp-route-id="@user.Id" class="dx-btn-edit">
+                                        <i class="fas fa-edit"></i> تعديل
+                                    </a>
+                                    <button type="button" class="dx-btn-delete" onclick="confirmDelete('@user.Id', '@user.FullName')">
+                                        <i class="fas fa-trash-alt"></i> حذف
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- DevExpress Pagination Footer -->
+        <div class="dx-pagination-footer">
+            <div class="dx-pagination-info">
+                <span>عرض <strong id="currentRange">1-10</strong> من أصل <strong id="totalUsers">@Model.Count</strong> مستخدم</span>
+            </div>
+            <nav aria-label="Page Navigation">
+                <ul class="pagination custom-pagination mb-0">
+                    <li class="page-item">
+                        <a class="page-link" href="#" onclick="goToPage('prev'); return false;">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    <li class="page-item active">
+                        <a class="page-link" href="#" onclick="goToPage(1); return false;">1</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="#" onclick="goToPage(2); return false;">2</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="#" onclick="goToPage('next'); return false;">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                    Confirm Deletion
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center">
+                        <i class="fas fa-user-times" style="font-size: 3rem; color: #dc3545; margin-bottom: 1rem;"></i>
+                    <p>Are you sure you want to delete the user?<strong id="userNameToDelete"></strong>؟</p>
+                    <p class="text-muted">This action cannot be reversed.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-2"></i>
+                        Exit
+                    </button>
+                    <form id="deleteForm" method="post" asp-action="DeleteUser" class="d-inline">
+                        <input type="hidden" name="id" id="userIdToDelete" />
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash me-2"></i>
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function confirmDelete(userId, userName) {
+            document.getElementById('userIdToDelete').value = userId;
+            document.getElementById('userNameToDelete').textContent = userName;
+            new bootstrap.Modal(document.getElementById('deleteModal')).show();
+        }
+
+        function searchUsers() {
+            const input = document.getElementById('searchInput');
+            const filter = input.value.toLowerCase();
+            const table = document.querySelector('tbody');
+            const rows = table.getElementsByTagName('tr');
+            const clearBtn = document.querySelector('.btn-clear');
+            let visibleCount = 0;
+
+            clearBtn.style.display = filter ? 'block' : 'none';
+
+            for (let i = 0; i < rows.length; i++) {
+                const cells = rows[i].getElementsByTagName('td');
+                let found = false;
+       
+                const name = cells[0]?.textContent || '';
+                const email = cells[1]?.textContent || '';
+                const roles = cells[2]?.textContent || '';
+                
+                if (name.toLowerCase().includes(filter) || 
+                    email.toLowerCase().includes(filter) ||
+                    roles.toLowerCase().includes(filter)) {
+                    found = true;
+                    visibleCount++;
+                    highlightText(cells[0], filter);
+                    highlightText(cells[1], filter);
+                }
+                
+                rows[i].style.display = found ? '' : 'none';
+            }
+
+            updateSearchResults(visibleCount, filter);
+        }
+
+        function highlightText(element, searchTerm) {
+            if (!searchTerm || !element) return;
+            
+            const originalText = element.textContent;
+            const regex = new RegExp(`(${searchTerm})`, 'gi');
+            const highlightedText = originalText.replace(regex, '<span class="highlight">$1</span>');
+            
+            if (highlightedText !== originalText) {
+                element.innerHTML = highlightedText;
+            }
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('searchInput');
+            input.value = '';
+            searchUsers();
+            input.focus();
+        }
+
+        function updateSearchResults(count, searchTerm) {
+            const resultsElement = document.getElementById('searchResults');
+            if (searchTerm) {
+                resultsElement.textContent = `Found${count} User`;
+                resultsElement.style.color = count > 0 ? '#28a745' : '#dc3545';
+            } else {
+                resultsElement.textContent = 'View All User';
+                resultsElement.style.color = '#6c757d';
+            }
+        }
+
+        // Pagination functionality
+        let currentPage = 1;
+        const usersPerPage = 10;
+
+        function goToPage(page) {
+            const totalRows = document.querySelectorAll('tbody tr').length;
+            const totalPages = Math.ceil(totalRows / usersPerPage);
+            
+            if (page === 'prev') {
+                if (currentPage > 1) currentPage--;
+            } else if (page === 'next') {
+                if (currentPage < totalPages) currentPage++;
+            } else {
+                currentPage = page;
+            }
+            
+            updatePagination();
+            updateVisibleRows();
+        }
+
+        function updatePagination() {
+            const pageItems = document.querySelectorAll('.page-item');
+            pageItems.forEach((item, index) => {
+                if (index === 0 || index === pageItems.length - 1) return; // Skip prev/next buttons
+                
+                item.classList.remove('active');
+                const pageNum = parseInt(item.querySelector('.page-link').textContent);
+                if (pageNum === currentPage) {
+                    item.classList.add('active');
+                }
+            });
+            
+            updatePaginationInfo();
+        }
+
+        function updateVisibleRows() {
+            const rows = document.querySelectorAll('tbody tr');
+            const startIndex = (currentPage - 1) * usersPerPage;
+            const endIndex = startIndex + usersPerPage;
+            
+            rows.forEach((row, index) => {
+                if (index >= startIndex && index < endIndex) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function updatePaginationInfo() {
+            const totalRows = document.querySelectorAll('tbody tr').length;
+            const startItem = ((currentPage - 1) * usersPerPage) + 1;
+            const endItem = Math.min(currentPage * usersPerPage, totalRows);
+            
+            document.getElementById('currentRange').textContent = `${startItem}-${endItem}`;
+            document.getElementById('totalUsers').textContent = totalRows;
+        }
+
+        document.getElementById('deleteForm').addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = '<span class="loading-spinner me-2"></span><i class="fas fa-trash me-2"></i>جاري الحذف...';
+            submitBtn.disabled = true;
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach((row, index) => {
+                row.style.animationDelay = (index * 0.1) + 's';
+                row.classList.add('fade-in');
+            });
+            
+            updatePaginationInfo();
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    this.blur();
+                }
+            });
+        });
+    </script>
+    }

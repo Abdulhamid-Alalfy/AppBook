@@ -1,0 +1,268 @@
+@model infrastructure.ViewModel.OrderVM
+@using Domin.Models
+
+@{
+    ViewData["Title"] = $"Order Details #{Model.OrderNumber}";
+    var badgeClass = Model.Status switch
+    {
+        OrderStatus.Pending => "dx-status-pending",
+        OrderStatus.Processing => "dx-status-processing",
+        OrderStatus.Shipped => "dx-status-shipped",
+        OrderStatus.Delivered => "dx-status-delivered",
+        OrderStatus.Cancelled => "dx-status-cancelled",
+        _ => "dx-status-pending"
+    };
+}
+
+@section Styles {
+    <style>
+        .dx-detail-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .dx-detail-card-header {
+            padding: 14px 20px;
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dx-detail-card-header h5 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dx-detail-card-body {
+            padding: 20px;
+        }
+        .dx-info-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .dx-info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.88rem;
+        }
+        .dx-info-item:last-child {
+            border-bottom: none;
+        }
+        .dx-info-label {
+            color: #64748b;
+            font-weight: 500;
+        }
+        .dx-info-val {
+            color: #0f172a;
+            font-weight: 600;
+            text-align: right;
+        }
+        .dx-select {
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-size: 0.88rem;
+            width: 100%;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        .dx-select:focus {
+            outline: none;
+            border-color: #1e293b;
+        }
+        .dx-submit-btn {
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid #1e293b;
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .dx-submit-btn:hover {
+            background: #0f172a;
+            color: #ffffff;
+        }
+        .dx-book-img {
+            width: 48px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+    </style>
+}
+
+<div class="dx-order-container">
+    <!-- Alerts -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="dx-alert dx-alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="dx-alert dx-alert-danger">
+            <i class="fas fa-exclamation-circle"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <!-- Top Bar -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex align-items-center gap-3">
+            <a asp-action="Index" class="dx-btn-action">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Orders</span>
+            </a>
+            <h4 class="mb-0 fw-bold text-dark">
+                Order <span class="dx-order-num">@Model.OrderNumber</span>
+            </h4>
+        </div>
+        <span class="dx-status-badge @badgeClass fs-6 px-3 py-2">@Model.StatusText</span>
+    </div>
+
+    <div class="row">
+        <!-- Ordered Books Table -->
+        <div class="col-lg-8">
+            <div class="dx-detail-card">
+                <div class="dx-detail-card-header">
+                    <h5><i class="fas fa-book-open text-secondary"></i> Ordered Books</h5>
+                    <span class="dx-count-badge">@Model.OrderItems.Sum(i => i.Quantity) Books</span>
+                </div>
+                <div class="dx-table-container">
+                    <table class="dx-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 45%;">Book</th>
+                                <th style="width: 18%;">Price</th>
+                                <th style="width: 15%;">Quantity</th>
+                                <th style="width: 22%; text-align: right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            @if (!string.IsNullOrEmpty(item.BookImageUrl))
+                                            {
+                                                <img src="@Url.Content(item.BookImageUrl)" alt="@item.BookTitle" class="dx-book-img" />
+                                            }
+                                            <div>
+                                                <div class="fw-bold">@item.BookTitle</div>
+                                                @if (!string.IsNullOrEmpty(item.BookAuthor))
+                                                {
+                                                    <div class="dx-meta"><i class="fas fa-feather-alt me-1"></i>@item.BookAuthor</div>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>@item.Price.ToString("C", System.Globalization.CultureInfo.CreateSpecificCulture("en-US"))</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">@item.Quantity</span>
+                                    </td>
+                                    <td class="fw-bold text-end" style="color: #0f172a;">
+                                        @item.SubTotal.ToString("C", System.Globalization.CultureInfo.CreateSpecificCulture("en-US"))
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr style="background: #fafbfc;">
+                                <td colspan="3" class="fw-bold text-end" style="font-size: 0.95rem; border-top: 1px solid #e2e8f0;">Total Amount:</td>
+                                <td class="fw-bold text-end fs-5" style="color: #0f172a; border-top: 1px solid #e2e8f0;">
+                                    @Model.TotalAmount.ToString("C", System.Globalization.CultureInfo.CreateSpecificCulture("en-US"))
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Actions & Customer Info -->
+        <div class="col-lg-4">
+            <!-- Update Status Card -->
+            <div class="dx-detail-card">
+                <div class="dx-detail-card-header">
+                    <h5><i class="fas fa-tasks text-secondary"></i> Update Status</h5>
+                </div>
+                <div class="dx-detail-card-body">
+                    <form asp-action="UpdateStatus" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="orderId" value="@Model.Id" />
+                        <div class="mb-3">
+                            <label class="form-label text-muted small fw-bold">Select Order Status:</label>
+                            <select name="status" class="dx-select" asp-for="Status"
+                                    asp-items="Html.GetEnumSelectList<Domin.Models.OrderStatus>()">
+                            </select>
+                        </div>
+                        <button type="submit" class="dx-submit-btn">
+                            <i class="fas fa-check"></i>
+                            <span>Save Status</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Customer & Delivery Info -->
+            <div class="dx-detail-card">
+                <div class="dx-detail-card-header">
+                    <h5><i class="fas fa-map-marker-alt text-secondary"></i> Shipping & Customer</h5>
+                </div>
+                <div class="dx-detail-card-body p-0">
+                    <ul class="dx-info-list" style="padding: 10px 20px;">
+                        <li class="dx-info-item">
+                            <span class="dx-info-label">Order Date:</span>
+                            <span class="dx-info-val">@Model.OrderDate.ToString("yyyy-MM-dd HH:mm")</span>
+                        </li>
+                        <li class="dx-info-item">
+                            <span class="dx-info-label">Phone:</span>
+                            <span class="dx-info-val">@Model.PhoneNumber</span>
+                        </li>
+                        <li class="dx-info-item">
+                            <span class="dx-info-label">City:</span>
+                            <span class="dx-info-val">@Model.ShippingCity</span>
+                        </li>
+                        <li class="dx-info-item">
+                            <span class="dx-info-label">Address:</span>
+                            <span class="dx-info-val">@Model.ShippingAddress</span>
+                        </li>
+                        <li class="dx-info-item">
+                            <span class="dx-info-label">Payment Method:</span>
+                            <span class="badge bg-light text-dark border">@Model.PaymentMethod</span>
+                        </li>
+                        @if (!string.IsNullOrEmpty(Model.Notes))
+                        {
+                            <li class="dx-info-item flex-column align-items-start gap-1">
+                                <span class="dx-info-label">Notes:</span>
+                                <span class="dx-meta">@Model.Notes</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

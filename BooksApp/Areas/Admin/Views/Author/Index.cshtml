@@ -1,0 +1,295 @@
+@model List<infrastructure.ViewModel.AuthorVM>
+
+@{
+    ViewData["Title"] = "Authors";
+    var totalAuthors = Model?.Count ?? 0;
+    var totalBooks = Model?.Sum(a => a.BookCount) ?? 0;
+    var livingAuthors = Model?.Count(a => a.DateOfDeath == null) ?? 0;
+}
+
+@section Styles {
+    <style>
+        .author-page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin: 4px 0 22px; }
+        .author-page-heading h1 { margin: 0; color: var(--admin-text); font-size: 1.5rem; font-weight: 800; }
+        .author-page-heading p { margin: 5px 0 0; color: var(--admin-muted); }
+        .author-page-heading .author-btn-primary { white-space: nowrap; }
+        .author-filter-chip { cursor: pointer; font-family: inherit; line-height: 1.2; transition: color .16s ease, background .16s ease, border-color .16s ease; }
+        .author-filter-chip:hover, .author-filter-chip.active { border-color: var(--admin-primary); background: #eff6ff; color: var(--admin-primary); }
+        .author-filter-chip:focus-visible { outline: 3px solid rgba(37,99,235,.18); outline-offset: 2px; }
+        .author-empty-icon { color: #94a3b8; font-size: 2rem; }
+        @@media (max-width: 767.98px) {
+            .author-page-heading { align-items: flex-start; flex-direction: column; }
+            .author-page-heading .author-btn-primary { width: 100%; }
+            .author-filter-bar { align-items: stretch; flex-direction: column; }
+            .author-search-box { width: 100%; }
+            .author-search-input { width: 100%; }
+            .author-quick-filters { gap: 7px; }
+        }
+    </style>
+}
+
+<div class="author-page-wrapper">
+    <header class="author-page-heading">
+        <div>
+            <h1>Authors</h1>
+            <p>Manage author profiles and their books in the catalog.</p>
+        </div>
+        <a asp-action="Create" class="author-btn-primary">
+            <i class="fas fa-plus"></i>
+            <span>Add author</span>
+        </a>
+    </header>
+
+    <!-- Alerts -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="author-alert author-alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["SuccessMessage"]</span>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="author-alert author-alert-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>@TempData["ErrorMessage"]</span>
+        </div>
+    }
+
+    <!-- Quick Stats Cards (Minimalist Solid) -->
+    <div class="author-metrics-grid">
+        <div class="author-metric-card">
+            <div class="metric-info">
+                <span class="metric-title">Total Authors</span>
+                <span class="metric-value">@totalAuthors</span>
+            </div>
+            <div class="metric-icon-box">
+                <i class="fas fa-users"></i>
+            </div>
+        </div>
+
+        <div class="author-metric-card">
+            <div class="metric-info">
+                <span class="metric-title">Total Books</span>
+                <span class="metric-value">@totalBooks</span>
+            </div>
+            <div class="metric-icon-box">
+                <i class="fas fa-book"></i>
+            </div>
+        </div>
+
+        <div class="author-metric-card">
+            <div class="metric-info">
+                <span class="metric-title">Living Authors</span>
+                <span class="metric-value">@livingAuthors</span>
+            </div>
+            <div class="metric-icon-box">
+                <i class="fas fa-heart"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Card Container -->
+    <div class="author-card">
+
+        <!-- Toolbar Header -->
+        <div class="author-toolbar">
+            <div class="author-toolbar-left">
+                <h2 class="author-toolbar-title">
+                    <i class="fas fa-feather-pointed"></i>
+                    <span>Authors Directory</span>
+                </h2>
+                <span class="author-badge-count">Total: <strong id="totalCountBadge">@totalAuthors</strong></span>
+            </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="author-filter-bar">
+            <div class="author-search-box">
+                <i class="fas fa-search search-icon"></i>
+                <input type="search" id="authorSearchInput" class="author-search-input" placeholder="Search authors by name..." aria-label="Search authors by name" autocomplete="off" />
+            </div>
+            <div class="author-quick-filters">
+                <button type="button" class="author-filter-chip active" data-filter="all" aria-pressed="true">All (@totalAuthors)</button>
+                <button type="button" class="author-filter-chip" data-filter="living" aria-pressed="false">Living (@livingAuthors)</button>
+                <button type="button" class="author-filter-chip" data-filter="deceased" aria-pressed="false">Deceased (@(totalAuthors - livingAuthors))</button>
+            </div>
+        </div>
+
+        <!-- Authors Table -->
+        <div class="author-table-responsive" id="authorTableWrapper">
+            <table class="author-table">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">Code</th>
+                        <th>Author Name</th>
+                        <th style="width: 140px;">Books</th>
+                        <th style="width: 160px;">Born</th>
+                        <th style="width: 160px;">Status / Died</th>
+                        <th style="width: 140px; text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="authorTableBody">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var author in Model)
+                        {
+                            var words = (author.Name ?? "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                            var initials = words.Length switch
+                            {
+                                >= 2 => $"{words[0][0]}{words[1][0]}".ToUpper(),
+                                1 when words[0].Length >= 2 => words[0].Substring(0, 2).ToUpper(),
+                                1 when words[0].Length == 1 => words[0].ToUpper(),
+                                _ => "AU"
+                            };
+                            var isDeceased = author.DateOfDeath.HasValue;
+
+                            <tr class="author-row" data-status="@(isDeceased ? "deceased" : "living")" data-name="@(author.Name?.ToLower() ?? "")">
+                                <td class="author-id-cell">@author.Id</td>
+                                <td>
+                                    <div class="author-name-cell">
+                                        <div class="author-avatar">@initials</div>
+                                        <div>
+                                            <span class="author-name-text">@author.Name</span>
+                                            @if (!string.IsNullOrWhiteSpace(author.Biography))
+                                            {
+                                                <small class="text-truncate d-block" style="max-width: 320px;" title="@author.Biography">@author.Biography</small>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="author-books-badge">
+                                        <i class="fas fa-book-open"></i>
+                                        <span>@author.BookCount @(author.BookCount == 1 ? "book" : "books")</span>
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (author.DateOfBirth.HasValue)
+                                    {
+                                        <span class="author-date-text">
+                                            <i class="far fa-calendar-alt"></i>
+                                            @author.DateOfBirth.Value.ToString("yyyy-MM-dd")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (isDeceased)
+                                    {
+                                        <span class="author-date-text text-muted" title="Date of Death">
+                                            <i class="far fa-calendar-times"></i>
+                                            @author.DateOfDeath.Value.ToString("yyyy-MM-dd")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="author-badge author-badge-living">Living</span>
+                                    }
+                                </td>
+                                <td style="text-align: center;">
+                                    <div class="author-action-group">
+                                        <a asp-action="Details" asp-route-id="@author.Id" class="author-btn-action btn-view" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@author.Id" class="author-btn-action btn-edit" title="Edit">
+                                            <i class="fas fa-pen"></i>
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@author.Id" method="post" class="d-inline"
+                                              onsubmit="return confirm('Are you sure you want to delete this author?');">
+                                            <button type="submit" class="author-btn-action btn-delete" title="Delete">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Empty State -->
+        <div class="author-empty-state" id="authorEmptyState" style="@(Model != null && Model.Any() ? "display: none;" : "")">
+            <div class="author-empty-icon">
+                <i class="fas fa-user-slash"></i>
+            </div>
+            <h4 class="author-empty-title">No Authors Found</h4>
+            <p class="author-empty-desc">No authors match your search criteria or the authors directory is currently empty.</p>
+            <a asp-action="Create" class="author-btn-primary">
+                <i class="fas fa-plus"></i>
+                <span>Add First Author</span>
+            </a>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const searchInput = document.getElementById('authorSearchInput');
+            const filterChips = document.querySelectorAll('.author-filter-chip');
+            const tableBody = document.getElementById('authorTableBody');
+            const tableWrapper = document.getElementById('authorTableWrapper');
+            const emptyState = document.getElementById('authorEmptyState');
+            const totalCountBadge = document.getElementById('totalCountBadge');
+            let currentFilter = 'all';
+
+            function filterRows() {
+                const query = searchInput.value.trim().toLowerCase();
+                const rows = tableBody.querySelectorAll('.author-row');
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const name = row.getAttribute('data-name') || '';
+                    const status = row.getAttribute('data-status') || '';
+                    const text = row.innerText.toLowerCase();
+
+                    const matchesQuery = query === '' || text.includes(query);
+                    const matchesFilter = currentFilter === 'all' || status === currentFilter;
+
+                    if (matchesQuery && matchesFilter) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                if (totalCountBadge) {
+                    totalCountBadge.textContent = visibleCount;
+                }
+
+                if (visibleCount === 0) {
+                    tableWrapper.style.display = 'none';
+                    emptyState.style.display = 'block';
+                } else {
+                    tableWrapper.style.display = 'block';
+                    emptyState.style.display = 'none';
+                }
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener('input', filterRows);
+            }
+
+            filterChips.forEach(chip => {
+                chip.addEventListener('click', function () {
+                    filterChips.forEach(c => {
+                        c.classList.remove('active');
+                        c.setAttribute('aria-pressed', 'false');
+                    });
+                    this.classList.add('active');
+                    this.setAttribute('aria-pressed', 'true');
+                    currentFilter = this.getAttribute('data-filter');
+                    filterRows();
+                });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,209 @@
+@model infrastructure.ViewModel.CartVM
+@{
+    ViewData["Title"] = "Shopping Cart | BookVerse";
+    Layout = null;
+    var currency = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="~/Web/css/cart.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <main class="cart-page">
+        <header class="topbar">
+            <a asp-action="Index" asp-controller="Books" class="brand">
+                <span class="brand-mark"><i class="fa-solid fa-book-open"></i></span>
+                <span>BookVerse</span>
+            </a>
+            <a asp-action="Index" asp-controller="Books" class="back-link"><i class="fa-solid fa-arrow-left"></i> Continue browsing</a>
+        </header>
+
+        <section class="page-heading">
+            <div>
+                <p class="eyebrow">YOUR NEXT READ IS CLOSE</p>
+                <h1>Shopping cart</h1>
+                <p>Review your books before you place your order.</p>
+            </div>
+            @if (!Model.IsEmpty)
+            {
+                <span class="item-count"><i class="fa-solid fa-book-open"></i> @Model.TotalItems @(Model.TotalItems == 1 ? "book" : "books")</span>
+            }
+        </section>
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="notice notice-error" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span>@TempData["Error"]</span><button type="button" class="notice-close" aria-label="Dismiss">&times;</button></div>
+        }
+        @if (TempData["Success"] != null)
+        {
+            <div class="notice notice-success" role="status"><i class="fa-solid fa-circle-check"></i><span>@TempData["Success"]</span><button type="button" class="notice-close" aria-label="Dismiss">&times;</button></div>
+        }
+
+        @if (Model.IsEmpty)
+        {
+            <section class="empty-cart">
+                <div class="empty-icon"><i class="fa-solid fa-basket-shopping"></i></div>
+                <p class="eyebrow">A LITTLE SPACE FOR A GREAT STORY</p>
+                <h2>Your cart is empty</h2>
+                <p class="empty-copy">Explore the collection and find a book worth bringing home.</p>
+                <a asp-action="Index" asp-controller="Books" class="primary-button"><i class="fa-solid fa-book-open"></i> Browse books</a>
+            </section>
+        }
+        else
+        {
+            <div class="cart-layout">
+                <section class="cart-items" aria-label="Books in your cart">
+                    @foreach (var item in Model.CartItems)
+                    {
+                        <article class="cart-item-card">
+                            <div class="book-art">
+                                @if (!string.IsNullOrWhiteSpace(item.BookImageUrl))
+                                {
+                                    <img src="@Url.Content(item.BookImageUrl)" class="book-image" alt="Cover of @item.BookName" />
+                                }
+                                else
+                                {
+                                    <span class="book-placeholder"><i class="fa-solid fa-book"></i></span>
+                                }
+                            </div>
+                            <div class="book-details">
+                                <p class="book-category">BOOKVERSE SELECTION</p>
+                                <h2 class="book-title">@item.BookName</h2>
+                                @if (!item.IsAvailable)
+                                {
+                                    <span class="availability unavailable"><i class="fa-solid fa-circle-exclamation"></i> Currently unavailable</span>
+                                }
+                                else
+                                {
+                                    <span class="availability"><i class="fa-solid fa-circle-check"></i> In stock</span>
+                                }
+                                <div class="item-pricing">
+                                    <div><span class="price-label">Price</span><strong>@item.BookPrice.ToString("N2", currency) EGP</strong></div>
+                                    <div><span class="price-label">Subtotal</span><strong class="item-subtotal">@item.SubTotal.ToString("N2", currency) EGP</strong></div>
+                                </div>
+                            </div>
+                            <div class="item-controls">
+                                <div class="quantity-section">
+                                    <label for="quantity-@item.BookId">Quantity</label>
+                                    <form method="post" action="@Url.Action("UpdateQuantity", "Cart")" class="update-quantity-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="bookId" value="@item.BookId" />
+                                        <input id="quantity-@item.BookId" type="number" name="quantity" value="@item.Quantity" min="1" max="@item.AvailableStock" class="quantity-input" aria-label="Quantity of @item.BookName" />
+                                    </form>
+                                </div>
+                                <form method="post" action="@Url.Action("RemoveItem", "Cart")" class="remove-item-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookId" value="@item.BookId" />
+                                    <button type="submit" class="remove-button"><i class="fa-regular fa-trash-can"></i> Remove</button>
+                                </form>
+                            </div>
+                        </article>
+                    }
+                </section>
+
+                <aside class="cart-sidebar">
+                    <section class="summary-card">
+                        <div class="summary-heading"><span class="summary-icon"><i class="fa-solid fa-receipt"></i></span><h2>Order summary</h2></div>
+                        <div class="summary-line"><span>Books <span class="line-hint" id="summary-total-items">(@Model.TotalItems)</span></span><strong id="summary-subtotal">@Model.TotalAmount.ToString("N2", currency) EGP</strong></div>
+                        <div class="summary-line"><span>Shipping</span><strong id="summary-shipping">@(Model.ShippingCost == 0 ? "Free" : Model.ShippingCost.ToString("N2", currency) + " EGP")</strong></div>
+                        <div class="summary-total"><span>Total</span><strong id="summary-final-total">@Model.FinalTotal.ToString("N2", currency) EGP</strong></div>
+                        <a asp-action="Checkout" asp-controller="Order" class="checkout-button"><i class="fa-solid fa-lock"></i> Continue to checkout</a>
+                        <a asp-action="Index" asp-controller="Books" class="continue-link">Continue browsing <i class="fa-solid fa-arrow-right"></i></a>
+                        <p class="secure-note"><i class="fa-solid fa-shield-halved"></i> Your order is protected with secure checkout.</p>
+                    </section>
+
+                    <section class="shipping-card">
+                        <h3><i class="fa-solid fa-truck-fast"></i> Delivery information</h3>
+                        <p><i class="fa-solid fa-check"></i> Free shipping on orders over 200 EGP</p>
+                        <p><i class="fa-regular fa-clock"></i> Delivery within 3–5 business days</p>
+                    </section>
+                </aside>
+            </div>
+            <div class="mobile-total"><span>Total</span><strong id="floating-final-total">@Model.FinalTotal.ToString("N2", currency) EGP</strong><a asp-action="Checkout" asp-controller="Order">Checkout</a></div>
+        }
+    </main>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script>
+        function formatCurrency(amount) {
+            return Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' EGP';
+        }
+
+        $(function () {
+            let debounceTimer;
+            $('.notice-close').on('click', function () { $(this).closest('.notice').remove(); });
+
+            $(document).on('input change', '.quantity-input', function () {
+                const input = $(this);
+                const form = input.closest('form');
+                const card = input.closest('.cart-item-card');
+                const max = parseInt(input.attr('max'), 10);
+                let quantity = parseInt(input.val(), 10);
+                const bookId = form.find('[name="bookId"]').val();
+                const token = form.find('[name="__RequestVerificationToken"]').val();
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(function () {
+                    if (!Number.isFinite(quantity) || quantity < 1) quantity = 1;
+                    if (max > 0 && quantity > max) quantity = max;
+                    input.val(quantity);
+                    card.addClass('is-updating');
+                    $.ajax({
+                        url: '@Url.Action("UpdateQuantity", "Cart")',
+                        type: 'POST',
+                        data: { bookId: bookId, quantity: quantity, __RequestVerificationToken: token },
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        success: function (response) {
+                            if (response.success) {
+                                card.find('.item-subtotal').text(formatCurrency(response.itemSubTotal));
+                                $('#summary-total-items').text('(' + response.totalItems + ')');
+                                $('#summary-subtotal').text(formatCurrency(response.totalAmount));
+                                $('#summary-final-total, #floating-final-total').text(formatCurrency(response.finalTotal));
+                                $('#summary-shipping').text(response.totalAmount >= 200 ? 'Free' : '25.00 EGP');
+                            } else {
+                                alert(response.message || 'Unable to update quantity.');
+                            }
+                        },
+                        error: function () { alert('There was a problem updating the quantity.'); },
+                        complete: function () { card.removeClass('is-updating'); }
+                    });
+                }, 350);
+            });
+
+            $(document).on('submit', '.update-quantity-form', function (event) {
+                event.preventDefault();
+                $(this).find('.quantity-input').trigger('change');
+            });
+
+            $(document).on('submit', '.remove-item-form', function (event) {
+                event.preventDefault();
+                if (!confirm('Remove this book from your cart?')) return;
+                const form = $(this);
+                const card = form.closest('.cart-item-card');
+                $.ajax({
+                    url: '@Url.Action("RemoveItem", "Cart")',
+                    type: 'POST',
+                    data: { bookId: form.find('[name="bookId"]').val(), __RequestVerificationToken: form.find('[name="__RequestVerificationToken"]').val() },
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    success: function (response) {
+                        if (!response.success) { alert(response.message || 'Unable to remove this book.'); return; }
+                        if (response.isEmpty) { location.reload(); return; }
+                        card.fadeOut(250, function () { $(this).remove(); });
+                        $('#summary-total-items').text('(' + response.totalItems + ')');
+                        $('#summary-subtotal').text(formatCurrency(response.totalAmount));
+                        $('#summary-final-total, #floating-final-total').text(formatCurrency(response.finalTotal));
+                        $('#summary-shipping').text(response.totalAmount >= 200 ? 'Free' : '25.00 EGP');
+                    },
+                    error: function () { alert('There was a problem removing this book.'); }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

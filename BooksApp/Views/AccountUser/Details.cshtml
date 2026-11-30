@@ -1,0 +1,121 @@
+@model infrastructure.ViewModel.UserDetailsVM
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My profile | BookVerse</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="~/Web/css/Profileuser.css" rel="stylesheet" asp-append-version="true" />
+</head>
+<body>
+    <main class="page-shell">
+        <header class="page-header">
+            <a asp-action="Index" asp-controller="Books" class="brand" aria-label="BookVerse home">
+                <span class="brand-mark"><i class="fa-solid fa-book-open"></i></span>
+                <span>BookVerse</span>
+            </a>
+            <a asp-action="Index" asp-controller="Books" class="home-link"><i class="fa-solid fa-arrow-left"></i> Back to store</a>
+        </header>
+
+        <section class="profile-card" aria-labelledby="profile-name">
+            <div class="profile-cover">
+                <span class="cover-label"><i class="fa-solid fa-bookmark"></i> YOUR ACCOUNT</span>
+                <span class="cover-decoration cover-decoration-one"></span>
+                <span class="cover-decoration cover-decoration-two"></span>
+            </div>
+
+            <div class="profile-body">
+                <div class="identity-row">
+                    <div class="profile-image-container">
+                        @if (!string.IsNullOrEmpty(Model.Image))
+                        {
+                            <img src="@Url.Content(Model.Image)" alt="Profile photo of @Model.FullName" class="profile-image" />
+                        }
+                        else
+                        {
+                            <div class="profile-placeholder" aria-label="No profile photo"><i class="fa-solid fa-user"></i></div>
+                        }
+                    </div>
+                    <div class="identity-copy">
+                        <p class="eyebrow">READER PROFILE</p>
+                        <h1 id="profile-name" class="profile-name">@Model.FullName</h1>
+                        <a class="profile-email" href="mailto:@Model.Email"><i class="fa-regular fa-envelope"></i> @Model.Email</a>
+                    </div>
+                    <a asp-action="UpdateUser" asp-controller="AccountUser" asp-route-id="@Model.UserId" class="edit-button">
+                        <i class="fa-solid fa-pen"></i><span>Edit profile</span>
+                    </a>
+                </div>
+
+                <div class="account-meta">
+                    <div class="meta-label"><i class="fa-solid fa-shield-halved"></i> Account access</div>
+                    <div class="role-list">
+                        @if (Model.Roles != null && Model.Roles.Any())
+                        {
+                            @foreach (var role in Model.Roles)
+                            {
+                                <span class="role-badge">@role</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="role-badge">Reader</span>
+                        }
+                    </div>
+                </div>
+
+                <section class="library-section" aria-labelledby="library-heading">
+                    <div class="section-heading">
+                        <div>
+                            <p class="eyebrow">MADE FOR YOUR NEXT READ</p>
+                            <h2 id="library-heading">Your library</h2>
+                        </div>
+                        <p class="section-note">Manage your account and reading essentials.</p>
+                    </div>
+
+                    <div class="action-grid">
+                        <a asp-action="MyFavorites" asp-controller="Favorites" class="action-card">
+                            <span class="action-icon icon-rose"><i class="fa-solid fa-heart"></i></span>
+                            <span class="action-copy"><strong>Favorite books</strong><small>Your saved reads, all in one place</small></span>
+                            <i class="fa-solid fa-arrow-right action-arrow"></i>
+                        </a>
+                        <a asp-action="Index" asp-controller="Order" class="action-card">
+                            <span class="action-icon icon-blue"><i class="fa-solid fa-box-open"></i></span>
+                            <span class="action-copy"><strong>My orders</strong><small>View your purchases and order status</small></span>
+                            <i class="fa-solid fa-arrow-right action-arrow"></i>
+                        </a>
+                        <a asp-action="Index" asp-controller="Cart" class="action-card">
+                            <span class="action-icon icon-green"><i class="fa-solid fa-basket-shopping"></i></span>
+                            <span class="action-copy"><strong>Shopping cart</strong><small>Pick up where your next read begins</small></span>
+                            <i class="fa-solid fa-arrow-right action-arrow"></i>
+                        </a>
+                        <a asp-action="ChgPass" asp-controller="AccountUser" class="action-card">
+                            <span class="action-icon icon-gold"><i class="fa-solid fa-lock"></i></span>
+                            <span class="action-copy"><strong>Password & security</strong><small>Keep your account secure</small></span>
+                            <i class="fa-solid fa-arrow-right action-arrow"></i>
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </section>
+
+        <section class="stats-section" aria-labelledby="activity-heading">
+            <div class="stats-heading">
+                <div class="stats-heading-icon"><i class="fa-solid fa-chart-simple"></i></div>
+                <div><p class="eyebrow">YOUR BOOKVERSE JOURNEY</p><h2 id="activity-heading">Reading activity</h2></div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-item"><span class="stat-icon icon-blue"><i class="fa-solid fa-bag-shopping"></i></span><div><strong class="stat-number">@(ViewBag.TotalOrders ?? 0)</strong><span class="stat-label">Orders placed</span></div></div>
+                <div class="stat-item"><span class="stat-icon icon-rose"><i class="fa-solid fa-heart"></i></span><div><strong class="stat-number">@(ViewBag.FavoriteItems ?? 0)</strong><span class="stat-label">Saved favorites</span></div></div>
+                <div class="stat-item"><span class="stat-icon icon-gold"><i class="fa-solid fa-star"></i></span><div><strong class="stat-number">@(ViewBag.UserRating ?? "N/A")</strong><span class="stat-label">Reader rating</span></div></div>
+            </div>
+        </section>
+
+        <footer class="page-footer">A good book is always a good idea. <i class="fa-solid fa-book-open"></i></footer>
+    </main>
+</body>
+</html>

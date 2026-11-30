@@ -1,0 +1,127 @@
+﻿@model infrastructure.ViewModel.ChgPass
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="..." crossorigin="anonymous" />
+    <link href="~/Admin/css/admin-theme.css" rel="stylesheet" asp-append-version="true">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="icon-container">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h1>Change Your Password</h1>
+            <p>Create a new strong password you don't use elsewhere</p>
+        </div>
+
+        <div class="form-container">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <span>For your security, you need to enter your current password before setting a new one.</span>
+            </div>
+
+            <form asp-action="ChgPass" method="post" id="changePasswordForm" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label asp-for="CurrentPassword"></label>
+                    <div class="input-group">
+                        <input asp-for="CurrentPassword" type="password" id="CurrentPassword" class="form-control" placeholder="Current Password" required />
+                        <button type="button" class="password-toggle" onclick="togglePassword('CurrentPassword')" aria-label="Toggle current password visibility">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="CurrentPassword" class="text-danger error-message"></span>
+                </div>
+
+                <div class="divider">New Password</div>
+
+                <div class="form-group">
+                    <label asp-for="NewPassword"></label>
+                    <div class="input-group">
+                        <input asp-for="NewPassword" type="password" id="NewPassword" class="form-control" placeholder="New Password" required minlength="8" />
+                        <button type="button" class="password-toggle" onclick="togglePassword('NewPassword')" aria-label="Toggle new password visibility">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="NewPassword" class="text-danger error-message"></span>
+
+                    <div class="password-requirements" id="passwordRequirements">
+                        <h3>Password Requirements:</h3>
+                        <ul class="requirement-list">
+                            <li id="req-length"><i class="fas fa-times check-invalid"></i> At least 8 characters</li>
+                            <li id="req-uppercase"><i class="fas fa-times check-invalid"></i> One uppercase letter</li>
+                            <li id="req-lowercase"><i class="fas fa-times check-invalid"></i> One lowercase letter</li>
+                            <li id="req-number"><i class="fas fa-times check-invalid"></i> One number</li>
+                            <li id="req-special"><i class="fas fa-times check-invalid"></i> One special character</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ConfirmNewPassword"></label>
+                    <div class="input-group">
+                        <input asp-for="ConfirmNewPassword" type="password" id="ConfirmNewPassword" class="form-control" placeholder="Confirm New Password" required />
+                        <button type="button" class="password-toggle" onclick="togglePassword('ConfirmNewPassword')" aria-label="Toggle confirm password visibility">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="ConfirmNewPassword" class="text-danger error-message"></span>
+                </div>
+
+                <div class="form-footer">
+                    <button type="reset" class="btn btn-cancel">Cancel</button>
+                    <button type="submit" class="btn btn-submit">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePassword(id) {
+            var input = document.getElementById(id);
+            var icon = document.querySelector("[onclick=\"togglePassword('" + id + "')\"] i");
+            if (input.type === "password") {
+                input.type = "text";
+                icon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                input.type = "password";
+                icon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+
+        const pwdInput = document.getElementById('NewPassword');
+        const requirements = {
+            length: { regex: /.{8,}/, el: document.getElementById('req-length') },
+            uppercase: { regex: /[A-Z]/, el: document.getElementById('req-uppercase') },
+            lowercase: { regex: /[a-z]/, el: document.getElementById('req-lowercase') },
+            number: { regex: /[0-9]/, el: document.getElementById('req-number') },
+            special: { regex: /[^A-Za-z0-9]/, el: document.getElementById('req-special') }
+        };
+
+        pwdInput.addEventListener('input', function () {
+            const value = pwdInput.value;
+            Object.values(requirements).forEach(req => {
+                const icon = req.el.querySelector('i');
+                if (req.regex.test(value)) {
+                    icon.classList.replace('fa-times', 'fa-check');
+                    icon.classList.replace('check-invalid', 'check-valid');
+                } else {
+                    icon.classList.replace('fa-check', 'fa-times');
+                    icon.classList.replace('check-valid', 'check-invalid');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
